@@ -1,15 +1,24 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createBeforeUnloadHandler, requestDocumentLifecycleDecision, runProtectedDocumentAction } from '../src/documentLifecycle';
+import {
+  createBeforeUnloadHandler,
+  requestDocumentLifecycleDecision,
+  runProtectedDocumentAction,
+} from '../src/documentLifecycle';
 
 describe('document lifecycle protection', () => {
   it.each([
     [[true], 'save'],
     [[false, true], 'discard'],
     [[false, false], 'cancel'],
-  ] as const)('maps confirmation answers to %s', (answers, expected) => {
+  ] as const)('maps confirmation answers to %s', async (answers, expected) => {
     const remaining = [...answers];
     const confirm = vi.fn(() => remaining.shift() ?? false);
-    expect(requestDocumentLifecycleDecision(confirm)).toBe(expected);
+    expect(await requestDocumentLifecycleDecision(confirm)).toBe(expected);
+  });
+
+  it('supports asynchronous native confirmation dialogs', async () => {
+    const confirm = vi.fn(async () => true);
+    expect(await requestDocumentLifecycleDecision(confirm)).toBe('save');
   });
 
   it('runs immediately for a clean document', async () => {
@@ -22,20 +31,24 @@ describe('document lifecycle protection', () => {
 
   it('does not replace the document when save fails or is canceled', async () => {
     const action = vi.fn();
-    expect(await runProtectedDocumentAction({
-      isDirty: true,
-      save: async () => false,
-      action,
-      confirm: () => true,
-    })).toBe(false);
+    expect(
+      await runProtectedDocumentAction({
+        isDirty: true,
+        save: async () => false,
+        action,
+        confirm: () => true,
+      }),
+    ).toBe(false);
     expect(action).not.toHaveBeenCalled();
 
-    expect(await runProtectedDocumentAction({
-      isDirty: true,
-      save: async () => true,
-      action,
-      confirm: () => false,
-    })).toBe(false);
+    expect(
+      await runProtectedDocumentAction({
+        isDirty: true,
+        save: async () => true,
+        action,
+        confirm: () => false,
+      }),
+    ).toBe(false);
     expect(action).not.toHaveBeenCalled();
   });
 

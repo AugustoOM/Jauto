@@ -1,3 +1,4 @@
+use rfd::{AsyncMessageDialog, MessageButtons, MessageDialogResult, MessageLevel};
 use serde::Serialize;
 use std::{fs, path::Path};
 use tauri::{
@@ -83,6 +84,30 @@ async fn export_image(bytes: Vec<u8>, default_name: String) -> Result<bool, Stri
 
     fs::write(file.path(), bytes).map_err(|err| err.to_string())?;
     Ok(true)
+}
+
+#[tauri::command]
+async fn confirm_dialog(message: String) -> Result<bool, String> {
+    let result = AsyncMessageDialog::new()
+        .set_title("Jauto")
+        .set_description(message)
+        .set_level(MessageLevel::Warning)
+        .set_buttons(MessageButtons::YesNo)
+        .show()
+        .await;
+    Ok(result == MessageDialogResult::Yes)
+}
+
+#[tauri::command]
+async fn show_error_dialog(message: String) -> Result<(), String> {
+    AsyncMessageDialog::new()
+        .set_title("Jauto")
+        .set_description(message)
+        .set_level(MessageLevel::Error)
+        .set_buttons(MessageButtons::Ok)
+        .show()
+        .await;
+    Ok(())
 }
 
 fn file_name(path: &Path, fallback: &str) -> String {
@@ -187,7 +212,13 @@ pub fn run() {
             build_menu(app)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![open_file, save_file, export_image])
+        .invoke_handler(tauri::generate_handler![
+            open_file,
+            save_file,
+            export_image,
+            confirm_dialog,
+            show_error_dialog
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

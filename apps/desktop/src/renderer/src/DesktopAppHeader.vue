@@ -10,10 +10,15 @@ import {
 } from '@jauto/ui';
 import type { AutomatonKind } from '@jauto/core';
 import { DesktopFileService } from './DesktopFileService';
+import { confirmWithJauto, showJautoError } from './nativeDialogs';
 
 const docStore = useDocumentStore();
 const fileService = new DesktopFileService();
-const commands = useApplicationCommands(fileService);
+const commands = useApplicationCommands(
+  fileService,
+  (message) => void showJautoError(message),
+  confirmWithJauto,
+);
 const openMenu = ref<string | null>(null);
 const isRenaming = ref(false);
 const renameCancelled = ref(false);
@@ -53,7 +58,7 @@ async function saveFile() {
   try {
     await persistToDisk(true);
   } catch (err) {
-    window.alert(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
+    await showJautoError(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -63,7 +68,7 @@ async function onSaveClick() {
   try {
     await persistToDisk();
   } catch (err) {
-    window.alert(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
+    await showJautoError(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     savingFile.value = false;
   }

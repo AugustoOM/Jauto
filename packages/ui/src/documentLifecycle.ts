@@ -1,10 +1,12 @@
 export type DocumentLifecycleDecision = 'save' | 'discard' | 'cancel';
 
-export type ConfirmFn = (message: string) => boolean;
+export type ConfirmFn = (message: string) => boolean | Promise<boolean>;
 
-export function requestDocumentLifecycleDecision(confirm: ConfirmFn): DocumentLifecycleDecision {
-  if (confirm('Save changes before continuing?')) return 'save';
-  if (confirm('Discard unsaved changes?')) return 'discard';
+export async function requestDocumentLifecycleDecision(
+  confirm: ConfirmFn,
+): Promise<DocumentLifecycleDecision> {
+  if (await confirm('Save changes before continuing?')) return 'save';
+  if (await confirm('Discard unsaved changes?')) return 'discard';
   return 'cancel';
 }
 
@@ -20,7 +22,7 @@ export async function runProtectedDocumentAction(options: {
   }
 
   const confirm = options.confirm ?? ((message: string) => window.confirm(message));
-  const decision = requestDocumentLifecycleDecision(confirm);
+  const decision = await requestDocumentLifecycleDecision(confirm);
   if (decision === 'cancel') return false;
   if (decision === 'save' && !(await options.save())) return false;
   await options.action();
