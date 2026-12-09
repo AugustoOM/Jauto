@@ -3,6 +3,7 @@ import type { FileService } from '@jauto/file-io';
 import { openAutomaton, saveAutomaton } from '@jauto/file-io';
 import { exportDiagramPng } from './diagramExport';
 import { runProtectedDocumentAction } from './documentLifecycle';
+import type { ConfirmFn } from './documentLifecycle';
 import { useDocumentStore } from './stores/document';
 import { useHistoryStore } from './stores/history';
 import { useSimulationStore } from './stores/simulation';
@@ -22,6 +23,7 @@ export type ApplicationMenuCommand =
 export function useApplicationCommands(
   fileService: FileService,
   reportError: (message: string) => void = (message) => window.alert(message),
+  confirm?: ConfirmFn,
 ) {
   const document = useDocumentStore();
   const history = useHistoryStore();
@@ -59,6 +61,7 @@ export function useApplicationCommands(
       isDirty: document.isDirty,
       save: () => saveDocument(false),
       action,
+      confirm,
     });
   }
 
@@ -94,6 +97,7 @@ export function useApplicationCommands(
         simulation.stop();
         document.goHome();
       },
+      confirm,
     });
   }
 

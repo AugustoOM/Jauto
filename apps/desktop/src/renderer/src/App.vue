@@ -14,16 +14,21 @@ import {
 import type { AutomatonKind } from '@jauto/core';
 import DesktopAppHeader from './DesktopAppHeader.vue';
 import { DesktopFileService } from './DesktopFileService';
+import { confirmWithJauto, showJautoError } from './nativeDialogs';
 
 const docStore = useDocumentStore();
 const fileService = new DesktopFileService();
-const commands = useApplicationCommands(fileService, (message) => window.alert(message));
+const commands = useApplicationCommands(
+  fileService,
+  (message) => void showJautoError(message),
+  confirmWithJauto,
+);
 let unlistenMenu: (() => void) | null = null;
 let unlistenClose: (() => void) | null = null;
 let closeApproved = false;
 docStore.restoreRecoveryDraft();
 const beforeUnload = createBeforeUnloadHandler(
-  () => docStore.currentView === 'editor' && docStore.isDirty,
+  () => !closeApproved && docStore.currentView === 'editor' && docStore.isDirty,
 );
 window.addEventListener('beforeunload', beforeUnload);
 onBeforeUnmount(() => {
@@ -61,9 +66,11 @@ onMounted(async () => {
     await runProtectedDocumentAction({
       isDirty: true,
       save: saveCurrentDocument,
+      confirm: confirmWithJauto,
       action: async () => {
         closeApproved = true;
-        await nativeWindow.close();
+        window.removeEventListener('beforeunload', beforeUnload);
+        await nativeWindow.destroy();
       },
     });
   });
