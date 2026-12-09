@@ -83,6 +83,14 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Alcance:** ~2,391 líneas en `packages/core/src/`.
 
+**Avance verificado:**
+- [x] Workspace Cargo y modelos serde FA/PDA/Turing en `crates/jauto-core`; `createEmptyAutomaton` certificado: 155/155 casos, fuzz 91/91 y `gate` aprobado. Corpus reproducido en `cargo test`; ver [rust/PHASE1.md](rust/PHASE1.md).
+- [ ] IDs con estado explícito y prevención de colisiones.
+- [ ] Operaciones de grafo, alfabetos y validación.
+- [ ] Comandos e historial.
+- [ ] Regex y transformaciones FA.
+- [ ] Gramáticas, transductores, L-systems, pumping y bloques TM.
+
 **Orden sugerido de unidades en `rust-anything`:**
 1. **Modelos, IDs y grafo** (`types.ts`, `ids.ts`, `graph.ts`, `alphabets.ts`, `validation.ts`):
    - Enums discriminados en Rust (`Automaton::Fa`, `Automaton::Pda`, `Automaton::Turing`) con `serde`.

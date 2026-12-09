@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-09T23:48:26Z",
+  "port": "0f3958a0a4b34b77",
+  "crate_name": "models-rs",
+  "unit": "packages/core/src/types.ts",
+  "language": "TypeScript/JavaScript",
+  "language_id": "ts",
+  "functions": [
+    "createEmptyAutomaton"
+  ],
+  "cases": 155,
+  "matched": 155,
+  "accepted": 0,
+  "comparison": "comparison loosened: key order ignored",
+  "speedup": 0.05327738536381206,
+  "bench": [
+    {
+      "fn": "createEmptyAutomaton",
+      "cases": 155,
+      "original_ns": 15.771823510211032,
+      "rust_ns": 296.0322358635082,
+      "speedup": 0.05327738536381206
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": false,
+  "end_state": "scaffold",
+  "machine": "x86_64, 16 cores, Windows",
+  "markdown": "C:\\Programacion\\Jauto\\rust\\models-rs\\report\\REPORT.md",
+  "svg": "C:\\Programacion\\Jauto\\rust\\models-rs\\report\\card.svg"
+}

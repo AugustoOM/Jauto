@@ -1,0 +1,33 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/types.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "models-rs",
+  "exports": [
+    {
+      "name": "createEmptyAutomaton",
+      "file": "packages/core/src/types.ts",
+      "line": 75,
+      "params": [
+        {
+          "name": "kind",
+          "ts_type": "('fa' | 'pda' | 'turing')",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number })",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold"
+}

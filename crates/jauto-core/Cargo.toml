@@ -1,0 +1,12 @@
+[package]
+name = "jauto-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Jauto domain models and algorithms, independent of Node and the UI"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
