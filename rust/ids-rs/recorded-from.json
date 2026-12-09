@@ -1,0 +1,80 @@
+{
+  "unit": "packages/core/src/migration-ids.ts",
+  "files": 2,
+  "fingerprint": "824a80855a4708f4",
+  "file_sha256": {
+    "packages/core/src/ids.ts": "767e5821388df4b5cde5629c80e91d6925d52d99ae89a0b14db01fe4c8804cea",
+    "packages/core/src/migration-ids.ts": "f225aaa3607ccf21940373dc8c01e0b4b721367a2a2d149b3af71cdd121e9c43"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": "C.UTF-8",
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 208,
+  "cases_hash": "0c9a73b452354f48",
+  "coverage": {
+    "lines": 59,
+    "reached": 46,
+    "files": [
+      {
+        "file": "packages/core/src/ids.ts",
+        "lines": 40,
+        "reached": 27,
+        "missed": "5-9, 12-16, 19-21"
+      },
+      {
+        "file": "packages/core/src/migration-ids.ts",
+        "lines": 19,
+        "reached": 19,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 208,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/core/src/ids.ts",
+    "packages/core/src/migration-ids.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v22.22.3",
+    "v8": "12.4.254.21-node.56",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "es-AR"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/ids-rs",
+      "--count",
+      "200",
+      "--messages",
+      "--ignore-key-order",
+      "--from-tests",
+      "--",
+      "node",
+      "scripts/record-rust-tests.mjs",
+      "@jauto/core",
+      "rust/ids-rs/test-exit-code.txt"
+    ],
+    "cwd": "../.."
+  }
+}

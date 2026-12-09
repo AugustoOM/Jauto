@@ -10,6 +10,15 @@
 - Los valores fuera del enum TS retornan undefined en el puente de verificación; la API Rust exige `AutomatonKind`. No se habilita el puente en el frontend.
 - El benchmark del puente para esta función diminuta es más lento que TS por el costo N-API; el objetivo de esta unidad es compatibilidad y tipado. No se atribuye una mejora de rendimiento al port.
 
+## IDs con estado explícito
+
+- `IdGenerator` en `crates/jauto-core/src/ids.rs` mantiene contadores independientes de estados/transiciones, evita IDs existentes, permite reset y se serializa para continuar una sesión.
+- La fachada `migration-ids.ts` usa el generador local original y reproduce su búsqueda de colisiones sin alterar los contadores globales. Los tests TS comparan sus secuencias con `generateStateId` / `generateTransitionId` reales, incluidos reinicios e importaciones con 1.000 IDs ocupados.
+- Certificado en `rust/ids-rs`: 208/208 casos grabados, 98/98 casos nuevos de fuzz (semilla 20261210) y 48 casos nuevos en el held-out de gate. El dominio usa secuencias de acciones tipadas generadas por `scripts/generate-id-cases.mjs`; no certifica objetos arbitrarios fuera de esos tipos.
+- Cobertura del cierre TS: 77%. Las funciones globales originales no son ejecutadas directamente por el corpus puro; su equivalencia está respaldada por los tests de comparación explícita. No se retira el código TS.
+- Los contadores Rust usan `u64` y devuelven un error tipado al agotarse, sin wraparound. Las secuencias certificadas arrancan de cero; no se afirma equivalencia con los redondeos de Number JS por encima de 2^53.
+- Los puentes tienen su propio `[workspace]` para no incorporarse al workspace de entrega. También se volvió a aprobar gate de modelos después de crear el workspace raíz.
+
 ## Siguiente bloque
 
-IDs con estado explícito y prevención de colisiones; después grafo, alfabetos y validación. El resto de fase 1 (comandos, regex, transformaciones y familias extendidas) continúa pendiente.
+Grafo, alfabetos y validación. El resto de fase 1 (comandos, regex, transformaciones y familias extendidas) continúa pendiente.

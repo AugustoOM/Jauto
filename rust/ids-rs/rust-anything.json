@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/migration-ids.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "ids-rs",
+  "exports": [
+    {
+      "name": "replayIds",
+      "file": "packages/core/src/migration-ids.ts",
+      "line": 7,
+      "params": [
+        {
+          "name": "actions",
+          "ts_type": "readonly ({ type: 'state' | 'transition'; existing: readonly { id: string }[] } | { type: 'reset' })[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(string | null)[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-id-cases.mjs"
+  }
+}

@@ -85,7 +85,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Avance verificado:**
 - [x] Workspace Cargo y modelos serde FA/PDA/Turing en `crates/jauto-core`; `createEmptyAutomaton` certificado: 155/155 casos, fuzz 91/91 y `gate` aprobado. Corpus reproducido en `cargo test`; ver [rust/PHASE1.md](rust/PHASE1.md).
-- [ ] IDs con estado explícito y prevención de colisiones.
+- [x] IDs con estado explícito y prevención de colisiones: 208/208 casos, fuzz 98/98 y gate aprobado; promovidos a `crates/jauto-core/src/ids.rs` con corpus permanente.
 - [ ] Operaciones de grafo, alfabetos y validación.
 - [ ] Comandos e historial.
 - [ ] Regex y transformaciones FA.

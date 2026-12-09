@@ -35,3 +35,6 @@ mimalloc = { version = "0.1.49", features = ["v2"] }
 [features]
 global-allocator = []
 default = ["global-allocator"]
+
+[workspace]
+resolver = "3"

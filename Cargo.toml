@@ -1,6 +1,6 @@
 [workspace]
 members = ["crates/jauto-core"]
-exclude = ["apps/desktop/src-tauri", "rust/*"]
+exclude = ["apps/desktop/src-tauri"]
 resolver = "3"
 
 [workspace.package]

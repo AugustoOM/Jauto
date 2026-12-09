@@ -1,7 +1,7 @@
 {
   "schema": "rust-anything/gate@1",
-  "at": "2026-12-09T23:48:04Z",
-  "port": "0f3958a0a4b34b77",
+  "at": "2026-12-09T23:55:41Z",
+  "port": "a26aa5393f31c3b9",
   "passed": true,
   "failed": [],
   "behavior": {
@@ -69,7 +69,7 @@
     {
       "name": "tests",
       "passed": true,
-      "detail": "3 tests, 4 assertions; saved as the baseline once gate passes"
+      "detail": "3 tests, 4 assertions, none removed since the last passing gate"
     },
     {
       "name": "error cases",
