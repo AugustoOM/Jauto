@@ -65,13 +65,15 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Meta:** Tener `rust-anything` operativo sobre `Jauto`, línea base de pruebas en verde y fronteras TS listas para grabar casos.
 
-- [ ] Instalar `rust-anything` (desde `C:\Programacion\rust-anything-main\rust-anything-main` con `cargo install --path .` o binario precompilado) y ejecutar `rust-anything doctor`.
-- [ ] Ejecutar `pnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm --filter @jauto/ui bench` para fijar la línea base actual en `develop`.
-- [ ] Ejecutar `rust-anything analyze .` sobre `packages/core`, `packages/jff` y `packages/simulator` para generar el mapa de unidades, riesgos y orden de portado.
-- [ ] Crear adaptadores TS de fachada pura (sin mutación oculta ni callbacks) para:
+- [x] Instalar `rust-anything` (desde `C:\Programacion\rust-anything-main\rust-anything-main` con `cargo install --path .` o binario precompilado) y ejecutar `rust-anything doctor`. *(Validado: `rust-anything 5.2.0` compilado e instalado con `rustc 1.100.1`; `doctor` confirma `cargo 1.100.1`, `node v22.22.3` compatible con `engines.node` y servidor MCP activo con 34 herramientas; integraciones externas de agentes y targets Android/WASM opcionales pendientes para fases posteriores).*
+- [x] Ejecutar `pnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm --filter @jauto/ui bench` para fijar la línea base actual. *(Ejecutado en la rama de trabajo `re-develop`, distinta de la base prevista `develop`; ver [rust/BASELINE.md](rust/BASELINE.md). Verificación final sin caché: 244 tests, typecheck y lint correctos; medias de 1,0723 ms indexado, 25,6285 ms render y 0,6295 ms DFA).*
+- [x] Ejecutar `rust-anything analyze .` sobre `packages/core`, `packages/jff` y `packages/simulator` para generar el mapa de unidades, riesgos y orden de portado. *(Inventario completo en [rust/analysis.json](rust/analysis.json): 52 archivos, 35 unidades, 25 ready, 10 caution, 0 blocked y 0 errores de parseo).*
+- [x] Crear adaptadores TS de fachada pura (sin mutación oculta ni callbacks) para:
   - `CommandHistory` (aplicar/deshacer/rehacer sobre un estado serializable de documento).
   - Los 4 runners de `packages/simulator` + `runTuringBlockMachine`.
-- [ ] Inicializar `rust/DECISIONS.md` documentando: política de errores (`Result<T, String>` mapeando clases JS), manejo de `NaN`/coordenadas finitas y representación de `Set`/orden de claves JSON.
+- [x] Inicializar `rust/DECISIONS.md` documentando: política de errores (`Result<T, String>` mapeando clases JS), manejo de `NaN`/coordenadas finitas y representación de `Set`/orden de claves JSON.
+
+**Resultado de fase 0 (2026-12-09):** Las seis funciones de `migration-history.ts` y `migration-runners.ts` se aceptan en puentes N-API sin exports retenidos. `scripts/verify-rust-boundaries.ps1` reproduce la grabación de 55 casos desde las suites reales y comprueba el código de salida de los tests. Las clases originales siguen requiriendo estas fachadas; `ids.ts` necesitará estado explícito en fase 1. No se han implementado ni aprobado ports Rust todavía. Evidencias, comandos, riesgos y próximo bloque en [rust/BASELINE.md](rust/BASELINE.md).
 
 **Criterio de salida:** `rust-anything analyze` lista todas las unidades de `core`, `jff` y `simulator` sin bloqueos estructurales en sus interfaces públicas.
 

@@ -1,0 +1,2735 @@
+{
+  "schema": "rust-anything/analyze@1",
+  "language": "ts",
+  "summary": {
+    "packages": 3,
+    "source_files": 52,
+    "test_files": 29,
+    "ui_files": 0,
+    "loc": 3636,
+    "units": 35,
+    "ready": 25,
+    "caution": 10,
+    "blocked": 0,
+    "keep": 0,
+    "parse_errors": 0
+  },
+  "packages": [
+    {
+      "name": "@jauto/core",
+      "dir": "packages/core",
+      "order": 1,
+      "runtime": "portable",
+      "workspace_deps": [],
+      "test_files": 29,
+      "units": [
+        "packages/core/src/alphabets.ts",
+        "packages/core/src/commands/",
+        "packages/core/src/fa-transformations.ts",
+        "packages/core/src/grammar.ts",
+        "packages/core/src/graph.ts",
+        "packages/core/src/ids.ts",
+        "packages/core/src/index.ts",
+        "packages/core/src/l-system.ts",
+        "packages/core/src/migration-history.ts",
+        "packages/core/src/pumping-lemma.ts",
+        "packages/core/src/regular-expression.ts",
+        "packages/core/src/transducers.ts",
+        "packages/core/src/turing-blocks.ts",
+        "packages/core/src/types.ts",
+        "packages/core/src/validation.ts"
+      ]
+    },
+    {
+      "name": "@jauto/simulator",
+      "dir": "packages/simulator",
+      "order": 2,
+      "runtime": "portable",
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "test_files": 9,
+      "units": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/dfa-runner.ts",
+        "packages/simulator/src/index.ts",
+        "packages/simulator/src/migration-runners.ts",
+        "packages/simulator/src/nfa-runner.ts",
+        "packages/simulator/src/pda-runner.ts",
+        "packages/simulator/src/run-budget.ts",
+        "packages/simulator/src/tm-runner.ts",
+        "packages/simulator/src/turing-block-runner.ts",
+        "packages/simulator/src/types.ts"
+      ]
+    },
+    {
+      "name": "@jauto/jff",
+      "dir": "packages/jff",
+      "order": 3,
+      "runtime": "portable",
+      "workspace_deps": [
+        "@jauto/core",
+        "@jauto/simulator"
+      ],
+      "test_files": 12,
+      "units": [
+        "packages/jff/src/building-blocks.ts",
+        "packages/jff/src/constants.ts",
+        "packages/jff/src/documents.ts",
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/index.ts",
+        "packages/jff/src/parser.ts",
+        "packages/jff/src/parsers/",
+        "packages/jff/src/serializer.ts",
+        "packages/jff/src/serializers/",
+        "packages/jff/src/xml.ts"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "packages/core/src/alphabets.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/alphabets.ts"
+      ],
+      "loc": 27,
+      "wave": 1,
+      "readiness": 96,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "packages/core/src/alphabets.ts:8",
+            "packages/core/src/alphabets.ts:14",
+            "packages/core/src/alphabets.ts:23"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 18.5,
+      "priority": 84,
+      "exports": 3,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/types.ts`: port it first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 3
+    },
+    {
+      "id": "packages/core/src/commands/",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/commands/add-state.ts",
+        "packages/core/src/commands/add-transition.ts",
+        "packages/core/src/commands/batch.ts",
+        "packages/core/src/commands/history.ts",
+        "packages/core/src/commands/index.ts",
+        "packages/core/src/commands/move-state.ts",
+        "packages/core/src/commands/remove-state.ts",
+        "packages/core/src/commands/remove-transition.ts",
+        "packages/core/src/commands/replace-automaton.ts",
+        "packages/core/src/commands/types.ts",
+        "packages/core/src/commands/update-state.ts",
+        "packages/core/src/commands/update-transition.ts"
+      ],
+      "loc": 245,
+      "wave": 2,
+      "readiness": 88,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/core/src/commands/remove-state.ts:9",
+            "packages/core/src/commands/remove-state.ts:22"
+          ]
+        },
+        {
+          "risk": "callbacks",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/core/src/commands/types.ts:5",
+            "packages/core/src/commands/types.ts:6"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/core/src/commands/replace-automaton.ts:16"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/core/src/graph.ts",
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 1.2,
+      "priority": 64,
+      "exports": 10,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/core/src/graph.ts`, `packages/core/src/types.ts`: port them first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/core/src/fa-transformations.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/fa-transformations.ts"
+      ],
+      "loc": 214,
+      "wave": 2,
+      "readiness": 94,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 16,
+          "samples": [
+            "packages/core/src/fa-transformations.ts:38",
+            "packages/core/src/fa-transformations.ts:39",
+            "packages/core/src/fa-transformations.ts:41"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "packages/core/src/fa-transformations.ts:37",
+            "packages/core/src/fa-transformations.ts:182"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/core/src/regular-expression.ts",
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 8.4,
+      "priority": 89,
+      "exports": 3,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/regular-expression.ts`, `packages/core/src/types.ts`: port them first, or port them together.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 3
+    },
+    {
+      "id": "packages/core/src/grammar.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/grammar.ts"
+      ],
+      "loc": 153,
+      "wave": 0,
+      "readiness": 86,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/core/src/grammar.ts:52"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 10,
+          "samples": [
+            "packages/core/src/grammar.ts:29",
+            "packages/core/src/grammar.ts:76",
+            "packages/core/src/grammar.ts:85"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 4,
+          "samples": [
+            "packages/core/src/grammar.ts:72",
+            "packages/core/src/grammar.ts:75",
+            "packages/core/src/grammar.ts:93"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 8.5,
+      "priority": 76,
+      "exports": 3,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 3
+    },
+    {
+      "id": "packages/core/src/graph.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/graph.ts"
+      ],
+      "loc": 124,
+      "wave": 1,
+      "readiness": 97,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/graph.ts:105"
+          ]
+        },
+        {
+          "risk": "callbacks",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/graph.ts:78"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "packages/core/src/graph.ts:16",
+            "packages/core/src/graph.ts:48"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 3,
+      "density": 2.4,
+      "priority": 78,
+      "exports": 11,
+      "bridgeable": 10,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/types.ts`: port it first, or port them together.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 10
+    },
+    {
+      "id": "packages/core/src/ids.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/ids.ts"
+      ],
+      "loc": 40,
+      "wave": 0,
+      "readiness": 95,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "packages/core/src/ids.ts:7",
+            "packages/core/src/ids.ts:14",
+            "packages/core/src/ids.ts:19"
+          ]
+        },
+        {
+          "risk": "callbacks",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "packages/core/src/ids.ts:24",
+            "packages/core/src/ids.ts:25",
+            "packages/core/src/ids.ts:26"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/core/src/ids.ts:5",
+            "packages/core/src/ids.ts:12"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 5.0,
+      "priority": 78,
+      "exports": 4,
+      "bridgeable": 2,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 2
+    },
+    {
+      "id": "packages/core/src/index.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/index.ts"
+      ],
+      "loc": 86,
+      "wave": 3,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "packages/core/src/alphabets.ts",
+        "packages/core/src/commands/",
+        "packages/core/src/fa-transformations.ts",
+        "packages/core/src/grammar.ts",
+        "packages/core/src/graph.ts",
+        "packages/core/src/ids.ts",
+        "packages/core/src/l-system.ts",
+        "packages/core/src/pumping-lemma.ts",
+        "packages/core/src/regular-expression.ts",
+        "packages/core/src/transducers.ts",
+        "packages/core/src/turing-blocks.ts",
+        "packages/core/src/types.ts",
+        "packages/core/src/validation.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 8,
+      "fan_in": 0,
+      "density": 0.0,
+      "priority": 75,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/alphabets.ts`, `packages/core/src/commands/`, `packages/core/src/fa-transformations.ts`, `packages/core/src/grammar.ts`, `packages/core/src/graph.ts`, `packages/core/src/ids.ts`, `packages/core/src/l-system.ts`, `packages/core/src/pumping-lemma.ts`, `packages/core/src/regular-expression.ts`, `packages/core/src/transducers.ts`, `packages/core/src/turing-blocks.ts`, `packages/core/src/types.ts`, `packages/core/src/validation.ts`: port them first, or port them together.",
+        "8 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/core/src/l-system.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/l-system.ts"
+      ],
+      "loc": 35,
+      "wave": 0,
+      "readiness": 92,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/core/src/l-system.ts:12"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/l-system.ts:23"
+          ]
+        },
+        {
+          "risk": "callbacks",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/l-system.ts:19"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "packages/core/src/l-system.ts:22",
+            "packages/core/src/l-system.ts:33"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 2.9,
+      "priority": 64,
+      "exports": 2,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 1
+    },
+    {
+      "id": "packages/core/src/migration-history.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/migration-history.ts"
+      ],
+      "loc": 99,
+      "wave": 3,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "packages/core/src/commands/",
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 0,
+      "density": 1.0,
+      "priority": 77,
+      "exports": 1,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/commands/`, `packages/core/src/types.ts`: port them first, or port them together.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/core/src/pumping-lemma.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/pumping-lemma.ts"
+      ],
+      "loc": 48,
+      "wave": 0,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "packages/core/src/pumping-lemma.ts:30",
+            "packages/core/src/pumping-lemma.ts:50"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 0.0,
+      "priority": 64,
+      "exports": 4,
+      "bridgeable": 4,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 4
+    },
+    {
+      "id": "packages/core/src/regular-expression.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/regular-expression.ts"
+      ],
+      "loc": 181,
+      "wave": 1,
+      "readiness": 97,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/regular-expression.ts:106"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/regular-expression.ts:11"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 5,
+          "samples": [
+            "packages/core/src/regular-expression.ts:49",
+            "packages/core/src/regular-expression.ts:54",
+            "packages/core/src/regular-expression.ts:62"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 2,
+      "density": 2.8,
+      "priority": 79,
+      "exports": 4,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/types.ts`: port it first, or port them together.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 3
+    },
+    {
+      "id": "packages/core/src/transducers.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/transducers.ts"
+      ],
+      "loc": 90,
+      "wave": 0,
+      "readiness": 96,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/core/src/transducers.ts:68"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 5,
+          "samples": [
+            "packages/core/src/transducers.ts:53",
+            "packages/core/src/transducers.ts:55",
+            "packages/core/src/transducers.ts:61"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 4.4,
+      "priority": 74,
+      "exports": 1,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 1
+    },
+    {
+      "id": "packages/core/src/turing-blocks.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/turing-blocks.ts"
+      ],
+      "loc": 13,
+      "wave": 1,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 0.0,
+      "priority": 59,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/types.ts`: port it first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/core/src/types.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/types.ts"
+      ],
+      "loc": 73,
+      "wave": 0,
+      "readiness": 95,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 2,
+      "fan_in": 9,
+      "density": 0.0,
+      "priority": 71,
+      "exports": 1,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "2 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 1
+    },
+    {
+      "id": "packages/core/src/validation.ts",
+      "package": "@jauto/core",
+      "files": [
+        "packages/core/src/validation.ts"
+      ],
+      "loc": 240,
+      "wave": 2,
+      "readiness": 98,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "packages/core/src/validation.ts:139",
+            "packages/core/src/validation.ts:150",
+            "packages/core/src/validation.ts:170"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/core/src/alphabets.ts",
+        "packages/core/src/graph.ts",
+        "packages/core/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 3,
+      "fan_in": 1,
+      "density": 6.7,
+      "priority": 87,
+      "exports": 7,
+      "bridgeable": 7,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/core/src/alphabets.ts`, `packages/core/src/graph.ts`, `packages/core/src/types.ts`: port them first, or port them together.",
+        "3 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 7
+    },
+    {
+      "id": "packages/jff/src/building-blocks.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/building-blocks.ts"
+      ],
+      "loc": 160,
+      "wave": 2,
+      "readiness": 76,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [
+        "browser"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "packages/jff/src/building-blocks.ts:57",
+            "packages/jff/src/building-blocks.ts:129"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "packages/jff/src/building-blocks.ts:49",
+            "packages/jff/src/building-blocks.ts:50",
+            "packages/jff/src/building-blocks.ts:61"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 5,
+          "samples": [
+            "packages/jff/src/building-blocks.ts:34",
+            "packages/jff/src/building-blocks.ts:62",
+            "packages/jff/src/building-blocks.ts:74"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 12,
+          "samples": [
+            "packages/jff/src/building-blocks.ts:25",
+            "packages/jff/src/building-blocks.ts:27",
+            "packages/jff/src/building-blocks.ts:33"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/xml.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [
+        "fast-xml-parser"
+      ],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 2.5,
+      "priority": 61,
+      "exports": 2,
+      "bridgeable": 2,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/jff/src/errors.ts`, `packages/jff/src/xml.ts`: port them first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 2
+    },
+    {
+      "id": "packages/jff/src/constants.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/constants.ts"
+      ],
+      "loc": 24,
+      "wave": 0,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 0.0,
+      "priority": 61,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/jff/src/documents.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/documents.ts"
+      ],
+      "loc": 340,
+      "wave": 4,
+      "readiness": 73,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [
+        "browser"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/documents.ts:71"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 11,
+          "samples": [
+            "packages/jff/src/documents.ts:88",
+            "packages/jff/src/documents.ts:95",
+            "packages/jff/src/documents.ts:195"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "packages/jff/src/documents.ts:159",
+            "packages/jff/src/documents.ts:170",
+            "packages/jff/src/documents.ts:193"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 20,
+          "samples": [
+            "packages/jff/src/documents.ts:58",
+            "packages/jff/src/documents.ts:60",
+            "packages/jff/src/documents.ts:62"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/building-blocks.ts",
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/parser.ts",
+        "packages/jff/src/serializer.ts",
+        "packages/jff/src/xml.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [
+        "fast-xml-parser"
+      ],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 2.1,
+      "priority": 58,
+      "exports": 2,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/jff/src/building-blocks.ts`, `packages/jff/src/errors.ts`, `packages/jff/src/parser.ts`, `packages/jff/src/serializer.ts`, `packages/jff/src/xml.ts`: port them first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/jff/src/errors.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/errors.ts"
+      ],
+      "loc": 18,
+      "wave": 0,
+      "readiness": 96,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/jff/src/errors.ts:1",
+            "packages/jff/src/errors.ts:8"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 7,
+      "density": 0.0,
+      "priority": 65,
+      "exports": 3,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/jff/src/index.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/index.ts"
+      ],
+      "loc": 16,
+      "wave": 5,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "packages/jff/src/building-blocks.ts",
+        "packages/jff/src/documents.ts",
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/parser.ts",
+        "packages/jff/src/parsers/",
+        "packages/jff/src/serializer.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 6,
+      "fan_in": 0,
+      "density": 0.0,
+      "priority": 67,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/jff/src/building-blocks.ts`, `packages/jff/src/documents.ts`, `packages/jff/src/errors.ts`, `packages/jff/src/parser.ts`, `packages/jff/src/parsers/`, `packages/jff/src/serializer.ts`: port them first, or port them together.",
+        "6 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/jff/src/parser.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/parser.ts"
+      ],
+      "loc": 83,
+      "wave": 3,
+      "readiness": 97,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 6,
+          "samples": [
+            "packages/jff/src/parser.ts:33",
+            "packages/jff/src/parser.ts:41",
+            "packages/jff/src/parser.ts:44"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 10,
+          "samples": [
+            "packages/jff/src/parser.ts:26",
+            "packages/jff/src/parser.ts:28",
+            "packages/jff/src/parser.ts:30"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/parsers/",
+        "packages/jff/src/xml.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [
+        "fast-xml-parser"
+      ],
+      "direct_tests": 5,
+      "fan_in": 2,
+      "density": 0.0,
+      "priority": 73,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/jff/src/errors.ts`, `packages/jff/src/parsers/`, `packages/jff/src/xml.ts`: port them first, or port them together.",
+        "5 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/jff/src/parsers/",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/parsers/fa.ts",
+        "packages/jff/src/parsers/pda.ts",
+        "packages/jff/src/parsers/states.ts",
+        "packages/jff/src/parsers/tm.ts"
+      ],
+      "loc": 167,
+      "wave": 2,
+      "readiness": 89,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "packages/jff/src/parsers/states.ts:19",
+            "packages/jff/src/parsers/states.ts:20",
+            "packages/jff/src/parsers/states.ts:21"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/parsers/tm.ts:27"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 5,
+          "samples": [
+            "packages/jff/src/parsers/states.ts:14",
+            "packages/jff/src/parsers/tm.ts:21",
+            "packages/jff/src/parsers/tm.ts:31"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/constants.ts",
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/xml.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 0.6,
+      "priority": 63,
+      "exports": 10,
+      "bridgeable": 7,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/jff/src/constants.ts`, `packages/jff/src/errors.ts`, `packages/jff/src/xml.ts`: port them first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 3
+    },
+    {
+      "id": "packages/jff/src/serializer.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/serializer.ts"
+      ],
+      "loc": 65,
+      "wave": 3,
+      "readiness": 97,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/serializer.ts:16"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/jff/src/serializer.ts:13",
+            "packages/jff/src/serializer.ts:14"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "packages/jff/src/serializer.ts:12",
+            "packages/jff/src/serializer.ts:60"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/errors.ts",
+        "packages/jff/src/serializers/",
+        "packages/jff/src/xml.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 4,
+      "fan_in": 2,
+      "density": 6.2,
+      "priority": 84,
+      "exports": 1,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/jff/src/errors.ts`, `packages/jff/src/serializers/`, `packages/jff/src/xml.ts`: port them first, or port them together.",
+        "4 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 1
+    },
+    {
+      "id": "packages/jff/src/serializers/",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/serializers/fa.ts",
+        "packages/jff/src/serializers/pda.ts",
+        "packages/jff/src/serializers/states.ts",
+        "packages/jff/src/serializers/tm.ts"
+      ],
+      "loc": 71,
+      "wave": 2,
+      "readiness": 98,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/serializers/states.ts:11"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/serializers/tm.ts:15"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/xml.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 1.4,
+      "priority": 68,
+      "exports": 4,
+      "bridgeable": 4,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/jff/src/xml.ts`: port it first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/jff/src/xml.ts",
+      "package": "@jauto/jff",
+      "files": [
+        "packages/jff/src/xml.ts"
+      ],
+      "loc": 83,
+      "wave": 1,
+      "readiness": 75,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 3,
+          "samples": [
+            "packages/jff/src/xml.ts:24",
+            "packages/jff/src/xml.ts:33"
+          ]
+        },
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/xml.ts:22"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/xml.ts:66"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 9,
+          "samples": [
+            "packages/jff/src/xml.ts:14",
+            "packages/jff/src/xml.ts:16",
+            "packages/jff/src/xml.ts:25"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/jff/src/xml.ts:24"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/jff/src/errors.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 6,
+      "density": 7.2,
+      "priority": 62,
+      "exports": 8,
+      "bridgeable": 7,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/jff/src/errors.ts`: port it first, or port them together.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/configs.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/configs.ts"
+      ],
+      "loc": 24,
+      "wave": 0,
+      "readiness": 94,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 6,
+      "density": 0.0,
+      "priority": 58,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/dfa-runner.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/dfa-runner.ts"
+      ],
+      "loc": 98,
+      "wave": 1,
+      "readiness": 96,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/dfa-runner.ts:55"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/simulator/src/dfa-runner.ts:13",
+            "packages/simulator/src/dfa-runner.ts:14"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/dfa-runner.ts:11"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/run-budget.ts",
+        "packages/simulator/src/types.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 2,
+      "density": 3.1,
+      "priority": 77,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/simulator/src/configs.ts`, `packages/simulator/src/run-budget.ts`, `packages/simulator/src/types.ts`: port them first, or port them together.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/index.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/index.ts"
+      ],
+      "loc": 17,
+      "wave": 2,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [],
+      "internal_deps": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/dfa-runner.ts",
+        "packages/simulator/src/nfa-runner.ts",
+        "packages/simulator/src/pda-runner.ts",
+        "packages/simulator/src/tm-runner.ts",
+        "packages/simulator/src/turing-block-runner.ts",
+        "packages/simulator/src/types.ts"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 3,
+      "fan_in": 0,
+      "density": 0.0,
+      "priority": 67,
+      "exports": 0,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/simulator/src/configs.ts`, `packages/simulator/src/dfa-runner.ts`, `packages/simulator/src/nfa-runner.ts`, `packages/simulator/src/pda-runner.ts`, `packages/simulator/src/tm-runner.ts`, `packages/simulator/src/turing-block-runner.ts`, `packages/simulator/src/types.ts`: port them first, or port them together.",
+        "3 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/migration-runners.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/migration-runners.ts"
+      ],
+      "loc": 118,
+      "wave": 2,
+      "readiness": 100,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/migration-runners.ts:34"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/dfa-runner.ts",
+        "packages/simulator/src/nfa-runner.ts",
+        "packages/simulator/src/pda-runner.ts",
+        "packages/simulator/src/tm-runner.ts",
+        "packages/simulator/src/turing-block-runner.ts",
+        "packages/simulator/src/types.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 0,
+      "density": 0.8,
+      "priority": 77,
+      "exports": 5,
+      "bridgeable": 5,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `packages/simulator/src/configs.ts`, `packages/simulator/src/dfa-runner.ts`, `packages/simulator/src/nfa-runner.ts`, `packages/simulator/src/pda-runner.ts`, `packages/simulator/src/tm-runner.ts`, `packages/simulator/src/turing-block-runner.ts`, `packages/simulator/src/types.ts`: port them first, or port them together.",
+        "1 test file imports it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/nfa-runner.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/nfa-runner.ts"
+      ],
+      "loc": 149,
+      "wave": 1,
+      "readiness": 89,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "packages/simulator/src/nfa-runner.ts:61",
+            "packages/simulator/src/nfa-runner.ts:123"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 8,
+          "samples": [
+            "packages/simulator/src/nfa-runner.ts:19",
+            "packages/simulator/src/nfa-runner.ts:20",
+            "packages/simulator/src/nfa-runner.ts:30"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/nfa-runner.ts:18"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/run-budget.ts",
+        "packages/simulator/src/types.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 2,
+      "fan_in": 2,
+      "density": 5.4,
+      "priority": 78,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/simulator/src/configs.ts`, `packages/simulator/src/run-budget.ts`, `packages/simulator/src/types.ts`: port them first, or port them together.",
+        "2 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/pda-runner.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/pda-runner.ts"
+      ],
+      "loc": 176,
+      "wave": 1,
+      "readiness": 93,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/pda-runner.ts:116"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "packages/simulator/src/pda-runner.ts:24",
+            "packages/simulator/src/pda-runner.ts:25",
+            "packages/simulator/src/pda-runner.ts:95"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/pda-runner.ts:22"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/run-budget.ts",
+        "packages/simulator/src/types.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 2,
+      "fan_in": 2,
+      "density": 6.3,
+      "priority": 83,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/simulator/src/configs.ts`, `packages/simulator/src/run-budget.ts`, `packages/simulator/src/types.ts`: port them first, or port them together.",
+        "2 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/run-budget.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/run-budget.ts"
+      ],
+      "loc": 5,
+      "wave": 0,
+      "readiness": 97,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/run-budget.ts:3"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 4,
+      "density": 0.0,
+      "priority": 57,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/tm-runner.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/tm-runner.ts"
+      ],
+      "loc": 205,
+      "wave": 1,
+      "readiness": 92,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/tm-runner.ts:75"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "packages/simulator/src/tm-runner.ts:67",
+            "packages/simulator/src/tm-runner.ts:68"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 6,
+          "samples": [
+            "packages/simulator/src/tm-runner.ts:29",
+            "packages/simulator/src/tm-runner.ts:35",
+            "packages/simulator/src/tm-runner.ts:44"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "packages/simulator/src/configs.ts",
+        "packages/simulator/src/run-budget.ts",
+        "packages/simulator/src/types.ts"
+      ],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 2,
+      "fan_in": 2,
+      "density": 2.4,
+      "priority": 75,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `packages/simulator/src/configs.ts`, `packages/simulator/src/run-budget.ts`, `packages/simulator/src/types.ts`: port them first, or port them together.",
+        "2 test files import it directly.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    },
+    {
+      "id": "packages/simulator/src/turing-block-runner.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/turing-block-runner.ts"
+      ],
+      "loc": 109,
+      "wave": 0,
+      "readiness": 83,
+      "status": "ready",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 4,
+          "samples": [
+            "packages/simulator/src/turing-block-runner.ts:31",
+            "packages/simulator/src/turing-block-runner.ts:33",
+            "packages/simulator/src/turing-block-runner.ts:35"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "packages/simulator/src/turing-block-runner.ts:67",
+            "packages/simulator/src/turing-block-runner.ts:92",
+            "packages/simulator/src/turing-block-runner.ts:94"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 5,
+          "samples": [
+            "packages/simulator/src/turing-block-runner.ts:58",
+            "packages/simulator/src/turing-block-runner.ts:71",
+            "packages/simulator/src/turing-block-runner.ts:75"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [
+        "@jauto/core"
+      ],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 5.5,
+      "priority": 62,
+      "exports": 1,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `@jauto/core` from another workspace package: port that package first.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ],
+      "seam": 1
+    },
+    {
+      "id": "packages/simulator/src/types.ts",
+      "package": "@jauto/simulator",
+      "files": [
+        "packages/simulator/src/types.ts"
+      ],
+      "loc": 40,
+      "wave": 0,
+      "readiness": 87,
+      "status": "caution",
+      "bridge": "wasm-bindgen",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "callbacks",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "packages/simulator/src/types.ts:35",
+            "packages/simulator/src/types.ts:36",
+            "packages/simulator/src/types.ts:37"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "packages/simulator/src/types.ts:45"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 6,
+      "density": 0.0,
+      "priority": 56,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Leaf: imports no other unit.",
+        "Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has."
+      ]
+    }
+  ],
+  "start_here": [
+    "packages/core/src/fa-transformations.ts",
+    "packages/core/src/validation.ts",
+    "packages/jff/src/serializer.ts",
+    "packages/core/src/alphabets.ts",
+    "packages/core/src/regular-expression.ts",
+    "packages/core/src/graph.ts",
+    "packages/core/src/ids.ts",
+    "packages/core/src/grammar.ts",
+    "packages/core/src/transducers.ts",
+    "packages/core/src/types.ts"
+  ],
+  "dependencies": [
+    {
+      "name": "fast-xml-parser",
+      "used_by": 3,
+      "crates": "quick-xml",
+      "fit": "partial",
+      "note": "The first two return JS objects; quick-xml is a pull parser, so the result shape is yours to build."
+    }
+  ],
+  "scope": {
+    "mode": "options",
+    "planned_files": 52,
+    "packages": [
+      {
+        "name": "@jauto/core",
+        "published": false,
+        "entries": [
+          "packages/core/src/index.ts"
+        ],
+        "entries_from": [
+          "package.json"
+        ],
+        "planned": "as asked"
+      },
+      {
+        "name": "@jauto/jff",
+        "published": false,
+        "entries": [
+          "packages/jff/src/index.ts"
+        ],
+        "entries_from": [
+          "package.json"
+        ],
+        "planned": "as asked"
+      },
+      {
+        "name": "@jauto/simulator",
+        "published": false,
+        "entries": [
+          "packages/simulator/src/index.ts"
+        ],
+        "entries_from": [
+          "package.json"
+        ],
+        "planned": "as asked"
+      }
+    ],
+    "left_out": [
+      {
+        "reason": "not-included",
+        "what": "",
+        "files": 43,
+        "units": 22,
+        "samples": [
+          "apps/desktop/src/renderer/src/",
+          "apps/web/src/App.vue",
+          "apps/web/src/AppHeader.vue",
+          "apps/web/src/main.ts",
+          "apps/web/src/useKeyboardShortcuts.ts"
+        ]
+      }
+    ]
+  },
+  "seam": [
+    {
+      "package": "@jauto/core",
+      "name": "AddStateCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/add-state.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "AddTransitionCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/add-transition.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "BatchCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/batch.ts:4",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "CommandHistory",
+      "kind": "class",
+      "at": "packages/core/src/commands/history.ts:4",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "accessor `canUndo`, accessor `canRedo`, accessor `undoLabel`, accessor `redoLabel`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "MoveStateCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/move-state.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "RegularExpressionSyntaxError",
+      "kind": "class",
+      "at": "packages/core/src/regular-expression.ts:11",
+      "unit": "packages/core/src/regular-expression.ts",
+      "bridgeable": false,
+      "reason": "extends another class, public parameter properties"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "RemoveStateCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/remove-state.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "RemoveTransitionCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/remove-transition.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "ReplaceAutomatonCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/replace-automaton.ts:4",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public parameter properties"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "UpdateStateCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/update-state.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "UpdateTransitionCommand",
+      "kind": "class",
+      "at": "packages/core/src/commands/update-transition.ts:5",
+      "unit": "packages/core/src/commands/",
+      "bridgeable": false,
+      "reason": "public field `label`"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "addState",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:11",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "addTransition",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:43",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "classifyGrammar",
+      "kind": "function",
+      "at": "packages/core/src/grammar.ts:17",
+      "unit": "packages/core/src/grammar.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "createEmptyAutomaton",
+      "kind": "function",
+      "at": "packages/core/src/types.ts:75",
+      "unit": "packages/core/src/types.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "createIdGenerator",
+      "kind": "function",
+      "at": "packages/core/src/ids.ts:47",
+      "unit": "packages/core/src/ids.ts",
+      "bridgeable": false,
+      "reason": "uses `IdGenerator`, which has function members"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "deriveLSystem",
+      "kind": "function",
+      "at": "packages/core/src/l-system.ts:16",
+      "unit": "packages/core/src/l-system.ts",
+      "bridgeable": false,
+      "reason": "takes or returns a function"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "determinize",
+      "kind": "function",
+      "at": "packages/core/src/fa-transformations.ts:34",
+      "unit": "packages/core/src/fa-transformations.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "findState",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:76",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": false,
+      "reason": "takes or returns a function"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "finiteAutomatonToRegularExpression",
+      "kind": "function",
+      "at": "packages/core/src/fa-transformations.ts:178",
+      "unit": "packages/core/src/fa-transformations.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "formatRegularExpression",
+      "kind": "function",
+      "at": "packages/core/src/regular-expression.ts:81",
+      "unit": "packages/core/src/regular-expression.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "generateStateId",
+      "kind": "function",
+      "at": "packages/core/src/ids.ts:4",
+      "unit": "packages/core/src/ids.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "generateTransitionId",
+      "kind": "function",
+      "at": "packages/core/src/ids.ts:11",
+      "unit": "packages/core/src/ids.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getAlphabet",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:104",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getInitialState",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:22",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getInputAlphabet",
+      "kind": "function",
+      "at": "packages/core/src/alphabets.ts:7",
+      "unit": "packages/core/src/alphabets.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getStackAlphabet",
+      "kind": "function",
+      "at": "packages/core/src/alphabets.ts:13",
+      "unit": "packages/core/src/alphabets.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getStateById",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:83",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getTapeAlphabet",
+      "kind": "function",
+      "at": "packages/core/src/alphabets.ts:22",
+      "unit": "packages/core/src/alphabets.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getTransitionsFrom",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:90",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "getTransitionsTo",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:97",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "hasInitialState",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:18",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "hasUnreachableStates",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:146",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "isComplete",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:94",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "isDeterministic",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:26",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "minimizeDFA",
+      "kind": "function",
+      "at": "packages/core/src/fa-transformations.ts:102",
+      "unit": "packages/core/src/fa-transformations.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "parseRegularExpression",
+      "kind": "function",
+      "at": "packages/core/src/regular-expression.ts:21",
+      "unit": "packages/core/src/regular-expression.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "pumpContextFree",
+      "kind": "function",
+      "at": "packages/core/src/pumping-lemma.ts:48",
+      "unit": "packages/core/src/pumping-lemma.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "pumpRegular",
+      "kind": "function",
+      "at": "packages/core/src/pumping-lemma.ts:28",
+      "unit": "packages/core/src/pumping-lemma.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "recognizeCYK",
+      "kind": "function",
+      "at": "packages/core/src/grammar.ts:127",
+      "unit": "packages/core/src/grammar.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "recognizeContextFree",
+      "kind": "function",
+      "at": "packages/core/src/grammar.ts:67",
+      "unit": "packages/core/src/grammar.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "regularExpressionToNFA",
+      "kind": "function",
+      "at": "packages/core/src/regular-expression.ts:129",
+      "unit": "packages/core/src/regular-expression.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "removeState",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:21",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "removeTransition",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:53",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "resetIdCounters",
+      "kind": "function",
+      "at": "packages/core/src/ids.ts:18",
+      "unit": "packages/core/src/ids.ts",
+      "bridgeable": false,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "package": "@jauto/core",
+      "name": "runTransducer",
+      "kind": "function",
+      "at": "packages/core/src/transducers.ts:51",
+      "unit": "packages/core/src/transducers.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "tokenizeLSystem",
+      "kind": "function",
+      "at": "packages/core/src/l-system.ts:11",
+      "unit": "packages/core/src/l-system.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "updateState",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:32",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "updateTransition",
+      "kind": "function",
+      "at": "packages/core/src/graph.ts:63",
+      "unit": "packages/core/src/graph.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "validate",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:249",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "validateContextFreePumping",
+      "kind": "function",
+      "at": "packages/core/src/pumping-lemma.ts:34",
+      "unit": "packages/core/src/pumping-lemma.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "validateRegularPumping",
+      "kind": "function",
+      "at": "packages/core/src/pumping-lemma.ts:14",
+      "unit": "packages/core/src/pumping-lemma.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/core",
+      "name": "validateStructure",
+      "kind": "function",
+      "at": "packages/core/src/validation.ts:168",
+      "unit": "packages/core/src/validation.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "JFFParseError",
+      "kind": "class",
+      "at": "packages/jff/src/errors.ts:1",
+      "unit": "packages/jff/src/errors.ts",
+      "bridgeable": false,
+      "reason": "extends another class"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "JFFSerializeError",
+      "kind": "class",
+      "at": "packages/jff/src/errors.ts:8",
+      "unit": "packages/jff/src/errors.ts",
+      "bridgeable": false,
+      "reason": "extends another class"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "JFFValidationWarning",
+      "kind": "class",
+      "at": "packages/jff/src/errors.ts:15",
+      "unit": "packages/jff/src/errors.ts",
+      "bridgeable": false,
+      "reason": "public parameter properties"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "createFAIdGenerator",
+      "kind": "function",
+      "at": "packages/jff/src/parsers/fa.ts:38",
+      "unit": "packages/jff/src/parsers/",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "createPDAIdGenerator",
+      "kind": "function",
+      "at": "packages/jff/src/parsers/pda.ts:40",
+      "unit": "packages/jff/src/parsers/",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "createTMIdGenerator",
+      "kind": "function",
+      "at": "packages/jff/src/parsers/tm.ts:86",
+      "unit": "packages/jff/src/parsers/",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "parseJFF",
+      "kind": "function",
+      "at": "packages/jff/src/parser.ts:25",
+      "unit": "packages/jff/src/parser.ts",
+      "bridgeable": false,
+      "reason": "uses `ParseResult`, which mentions `JFFValidationWarning`, a class or library type"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "parseJFFDocument",
+      "kind": "function",
+      "at": "packages/jff/src/documents.ts:69",
+      "unit": "packages/jff/src/documents.ts",
+      "bridgeable": false,
+      "reason": "checks `instanceof`: class identity does not survive the bridge"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "parseTuringBlockJFF",
+      "kind": "function",
+      "at": "packages/jff/src/building-blocks.ts:23",
+      "unit": "packages/jff/src/building-blocks.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "resetFACounter",
+      "kind": "function",
+      "at": "packages/jff/src/parsers/fa.ts:34",
+      "unit": "packages/jff/src/parsers/",
+      "bridgeable": false,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "resetPDACounter",
+      "kind": "function",
+      "at": "packages/jff/src/parsers/pda.ts:36",
+      "unit": "packages/jff/src/parsers/",
+      "bridgeable": false,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "resetTMCounter",
+      "kind": "function",
+      "at": "packages/jff/src/parsers/tm.ts:83",
+      "unit": "packages/jff/src/parsers/",
+      "bridgeable": false,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "serializeJFF",
+      "kind": "function",
+      "at": "packages/jff/src/serializer.ts:10",
+      "unit": "packages/jff/src/serializer.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "serializeJFFDocument",
+      "kind": "function",
+      "at": "packages/jff/src/documents.ts:104",
+      "unit": "packages/jff/src/documents.ts",
+      "bridgeable": false,
+      "reason": "checks `instanceof`: class identity does not survive the bridge"
+    },
+    {
+      "package": "@jauto/jff",
+      "name": "serializeTuringBlockJFF",
+      "kind": "function",
+      "at": "packages/jff/src/building-blocks.ts:108",
+      "unit": "packages/jff/src/building-blocks.ts",
+      "bridgeable": true
+    },
+    {
+      "package": "@jauto/simulator",
+      "name": "UnsupportedSimulationError",
+      "kind": "class",
+      "at": "packages/simulator/src/types.ts:45",
+      "unit": "packages/simulator/src/types.ts",
+      "bridgeable": false,
+      "reason": "extends another class"
+    },
+    {
+      "package": "@jauto/simulator",
+      "name": "createDFARunner",
+      "kind": "function",
+      "at": "packages/simulator/src/dfa-runner.ts:6",
+      "unit": "packages/simulator/src/dfa-runner.ts",
+      "bridgeable": false,
+      "reason": "uses `SimulationRunner`, which has function members"
+    },
+    {
+      "package": "@jauto/simulator",
+      "name": "createNFARunner",
+      "kind": "function",
+      "at": "packages/simulator/src/nfa-runner.ts:13",
+      "unit": "packages/simulator/src/nfa-runner.ts",
+      "bridgeable": false,
+      "reason": "uses `SimulationRunner`, which has function members"
+    },
+    {
+      "package": "@jauto/simulator",
+      "name": "createPDARunner",
+      "kind": "function",
+      "at": "packages/simulator/src/pda-runner.ts:17",
+      "unit": "packages/simulator/src/pda-runner.ts",
+      "bridgeable": false,
+      "reason": "uses `SimulationRunner`, which has function members"
+    },
+    {
+      "package": "@jauto/simulator",
+      "name": "createTMRunner",
+      "kind": "function",
+      "at": "packages/simulator/src/tm-runner.ts:20",
+      "unit": "packages/simulator/src/tm-runner.ts",
+      "bridgeable": false,
+      "reason": "uses `SimulationRunner`, which has function members"
+    },
+    {
+      "package": "@jauto/simulator",
+      "name": "runTuringBlockMachine",
+      "kind": "function",
+      "at": "packages/simulator/src/turing-block-runner.ts:84",
+      "unit": "packages/simulator/src/turing-block-runner.ts",
+      "bridgeable": true
+    }
+  ],
+  "next": [
+    {
+      "about": "packages/core/src/fa-transformations.ts",
+      "why": "Pick 1 of 10: priority 89, readiness 94, 214 lines, status ready, defines 3 public exports of `@jauto/core` that can cross the bridge.",
+      "undecided": [
+        "Within 2 priority points of `packages/core/src/validation.ts`: the scores do not tell them apart. Ask which the user needs first."
+      ]
+    },
+    {
+      "about": "packages/core/src/validation.ts",
+      "why": "Pick 2 of 10: priority 87, readiness 98, 240 lines, status ready, defines 7 public exports of `@jauto/core` that can cross the bridge."
+    },
+    {
+      "about": "packages/jff/src/serializer.ts",
+      "why": "Pick 3 of 10: priority 84, readiness 97, 65 lines, status ready, defines 1 public export of `@jauto/jff` that can cross the bridge.",
+      "undecided": [
+        "Ties with `packages/core/src/alphabets.ts` on priority; it comes first by its higher readiness. If the user needs `packages/core/src/alphabets.ts` sooner, take that one first."
+      ],
+      "look_at": [
+        "packages/jff/src/serializer.ts:16"
+      ]
+    },
+    {
+      "about": "packages/core/src/alphabets.ts",
+      "why": "Pick 4 of 10: priority 84, readiness 96, 27 lines, status ready, defines 3 public exports of `@jauto/core` that can cross the bridge."
+    },
+    {
+      "about": "packages/core/src/regular-expression.ts",
+      "why": "Pick 5 of 10: priority 79, readiness 97, 181 lines, status ready, defines 3 public exports of `@jauto/core` that can cross the bridge.",
+      "undecided": [
+        "Within 1 priority points of `packages/core/src/graph.ts`: the scores do not tell them apart. Ask which the user needs first.",
+        "1 of 4 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ]
+    },
+    {
+      "about": "packages/core/src/graph.ts",
+      "why": "Pick 6 of 10: priority 78, readiness 97, 124 lines, status ready, defines 10 public exports of `@jauto/core` that can cross the bridge.",
+      "undecided": [
+        "Ties with `packages/core/src/ids.ts` on priority; it comes first by its higher readiness. If the user needs `packages/core/src/ids.ts` sooner, take that one first.",
+        "1 of 11 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ]
+    },
+    {
+      "about": "packages/core/src/ids.ts",
+      "why": "Pick 7 of 10: priority 78, readiness 95, 40 lines, status ready, defines 2 public exports of `@jauto/core` that can cross the bridge.",
+      "undecided": [
+        "Within 2 priority points of `packages/core/src/grammar.ts`: the scores do not tell them apart. Ask which the user needs first.",
+        "2 of 4 exports cannot cross the bridge as declared: `bridge` keeps them in the original and says why."
+      ]
+    },
+    {
+      "about": "packages/core/src/grammar.ts",
+      "why": "Pick 8 of 10: priority 76, readiness 86, 153 lines, status ready, defines 3 public exports of `@jauto/core` that can cross the bridge.",
+      "undecided": [
+        "Within 2 priority points of `packages/core/src/transducers.ts`: the scores do not tell them apart. Ask which the user needs first."
+      ],
+      "look_at": [
+        "packages/core/src/grammar.ts:52"
+      ]
+    },
+    {
+      "about": "packages/core/src/transducers.ts",
+      "why": "Pick 9 of 10: priority 74, readiness 96, 90 lines, status ready, defines 1 public export of `@jauto/core` that can cross the bridge."
+    },
+    {
+      "about": "packages/core/src/types.ts",
+      "why": "Pick 10 of 10: priority 71, readiness 95, 73 lines, status ready, defines 1 public export of `@jauto/core` that can cross the bridge."
+    },
+    {
+      "about": "seam",
+      "why": "`createIdGenerator` is public API of `@jauto/core` but cannot cross the bridge as declared: uses `IdGenerator`, which has function members.",
+      "undecided": [
+        "Which data-only function to bridge in its place: one that takes plain values (strings, numbers, plain objects) and calls it. Agree on its signature with the user."
+      ],
+      "look_at": [
+        "packages/core/src/ids.ts:47"
+      ]
+    },
+    {
+      "about": "seam",
+      "why": "`deriveLSystem` is public API of `@jauto/core` but cannot cross the bridge as declared: takes or returns a function.",
+      "undecided": [
+        "Which data-only function to bridge in its place: one that takes plain values (strings, numbers, plain objects) and calls it. Agree on its signature with the user."
+      ],
+      "look_at": [
+        "packages/core/src/l-system.ts:16"
+      ]
+    },
+    {
+      "about": "seam",
+      "why": "`findState` is public API of `@jauto/core` but cannot cross the bridge as declared: takes or returns a function.",
+      "undecided": [
+        "Which data-only function to bridge in its place: one that takes plain values (strings, numbers, plain objects) and calls it. Agree on its signature with the user."
+      ],
+      "look_at": [
+        "packages/core/src/graph.ts:76"
+      ]
+    },
+    {
+      "about": "seam",
+      "why": "`resetIdCounters` is public API of `@jauto/core` but cannot cross the bridge as declared: returns nothing: the recording only compares return values, so a port that does nothing would pass.",
+      "undecided": [
+        "Which data-only function to bridge in its place: one that takes plain values (strings, numbers, plain objects) and calls it. Agree on its signature with the user."
+      ],
+      "look_at": [
+        "packages/core/src/ids.ts:18"
+      ]
+    },
+    {
+      "about": "seam",
+      "why": "`parseJFF` is public API of `@jauto/jff` but cannot cross the bridge as declared: uses `ParseResult`, which mentions `JFFValidationWarning`, a class or library type.",
+      "undecided": [
+        "Which data-only function to bridge in its place: one that takes plain values (strings, numbers, plain objects) and calls it. Agree on its signature with the user."
+      ],
+      "look_at": [
+        "packages/jff/src/parser.ts:25"
+      ]
+    },
+    {
+      "about": "seam",
+      "why": "24 more public functions or classes cannot cross the bridge as declared: `seam` in `--json` lists each with its reason."
+    }
+  ]
+}
