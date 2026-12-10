@@ -1,0 +1,72 @@
+{
+  "unit": "packages/core/src/grammar.ts",
+  "files": 1,
+  "fingerprint": "55980e9d119010f8",
+  "file_sha256": {
+    "packages/core/src/grammar.ts": "481f7c1a01af7680a5d31ba5cdee671330f8083b015fa5338152be9bf39ee39f"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": "C.UTF-8",
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 312,
+  "cases_hash": "4569440d902c6736",
+  "coverage": {
+    "lines": 155,
+    "reached": 155,
+    "files": [
+      {
+        "file": "packages/core/src/grammar.ts",
+        "lines": 155,
+        "reached": 155,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 312,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/core/src/grammar.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v22.22.3",
+    "v8": "12.4.254.21-node.56",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "es-AR"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/grammar-rs",
+      "--count",
+      "100",
+      "--messages",
+      "--ignore-key-order",
+      "--from-tests",
+      "--",
+      "node",
+      "scripts/record-rust-tests.mjs",
+      "@jauto/core",
+      "rust/grammar-rs/test-exit-code.txt"
+    ],
+    "cwd": "../.."
+  }
+}

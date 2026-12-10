@@ -1,0 +1,90 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/grammar.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "grammar-rs",
+  "exports": [
+    {
+      "name": "classifyGrammar",
+      "file": "packages/core/src/grammar.ts",
+      "line": 17,
+      "params": [
+        {
+          "name": "grammar",
+          "ts_type": "Grammar",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(| 'regular'\n  | 'context-free'\n  | 'context-sensitive'\n  | 'unrestricted')",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "recognizeContextFree",
+      "file": "packages/core/src/grammar.ts",
+      "line": 67,
+      "params": [
+        {
+          "name": "grammar",
+          "ts_type": "Grammar",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "maxItems",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "recognizeCYK",
+      "file": "packages/core/src/grammar.ts",
+      "line": 127,
+      "params": [
+        {
+          "name": "grammar",
+          "ts_type": "Grammar",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-grammar-cases.mjs"
+  }
+}

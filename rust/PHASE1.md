@@ -36,7 +36,11 @@
 
 ## Siguiente bloque
 
-Gramáticas, transductores, L-systems, pumping y bloques TM.
+Transductores, L-systems, pumping y bloques TM.
+
+## Gramáticas
+
+Clasificación, Earley y CYK promovidos a `grammar`. Gate aprobado con 312/312 casos, 100% de cobertura TS y 113 entradas nuevas + 100 perturbadas en held-out. Se preservan el orden de expansión Earley, sus claves de deduplicación y su presupuesto global, y las reglas exactas de validación CNF. La clasificación mide longitudes UTF-16 donde lo hace JS; los reconocedores consumen puntos de código. El corpus incluye gramáticas no válidas y presupuestos inválidos para comprobar clases y mensajes de error.
 
 ## Expresiones regulares
 

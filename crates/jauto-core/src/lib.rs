@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 pub mod fa;
+pub mod grammar;
 pub mod models;
 pub mod regular;
 pub use models::*;
