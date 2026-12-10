@@ -1,0 +1,42 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/transducers.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "transducers-rs",
+  "exports": [
+    {
+      "name": "runTransducer",
+      "file": "packages/core/src/transducers.ts",
+      "line": 51,
+      "params": [
+        {
+          "name": "machine",
+          "ts_type": "(MealyMachine | MooreMachine)",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "TransducerResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-transducer-cases.mjs"
+  }
+}

@@ -4,6 +4,7 @@ pub mod fa;
 pub mod grammar;
 pub mod models;
 pub mod regular;
+pub mod transducers;
 pub use models::*;
 pub mod ids;
 pub use ids::{IdAction, IdCounterExhausted, IdGenerator, IdKind, IdReference, replay_ids};

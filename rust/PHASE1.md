@@ -36,7 +36,11 @@
 
 ## Siguiente bloque
 
-Transductores, L-systems, pumping y bloques TM.
+L-systems, pumping y bloques TM.
+
+## Transductores
+
+Mealy/Moore promovidos a `transducers`: salida inicial de Moore, salida acumulada por paso, palabras multicarácter y offsets UTF-16. Gate aprobado con 155/155 casos y cobertura TS 100%; 49 nuevos + 50 perturbados en held-out. Se mantiene la búsqueda por primera coincidencia de ID para emisiones, incluso con IDs duplicados; se conserva el orden de validación de inicial, epsilon, determinismo y referencias. El dominio respeta los campos de salida requeridos de cada familia.
 
 ## Gramáticas
 
