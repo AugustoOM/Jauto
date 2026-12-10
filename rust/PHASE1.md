@@ -36,7 +36,11 @@
 
 ## Siguiente bloque
 
-L-systems, pumping y bloques TM.
+L-systems y bloques TM.
+
+## Lemas de bombeo
+
+Validación y bombeo regular/context-free promovidos a `pumping`. Gate aprobado con 485/485 casos, cobertura TS 100% y 200 entradas nuevas + 200 perturbadas. Se cuentan puntos de código al validar descomposiciones y se preservan los RangeError de exponentes y tamaño máximo de string de la línea base Node v22.22.3 (536.870.888 unidades UTF-16). Los casos de exponentes enormes fallan antes de reservar memoria; segmentos vacíos siguen admitiendo esos exponentes como TS.
 
 ## Transductores
 

@@ -3,6 +3,7 @@
 pub mod fa;
 pub mod grammar;
 pub mod models;
+pub mod pumping;
 pub mod regular;
 pub mod transducers;
 pub use models::*;

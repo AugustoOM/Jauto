@@ -1,0 +1,5 @@
+{"fn":"pumpContextFree","args":[{"u":"a","v":"a","x":"ab","y":"b","z":""},0],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/teaching-tools.test.ts","line":37}}
+{"fn":"pumpRegular","args":[{"x":"aa","y":"aa","z":"bbbb"},2],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/teaching-tools.test.ts","line":30}}
+{"fn":"validateContextFreePumping","args":["aaabb",4,{"u":"a","v":"a","x":"ab","y":"b","z":""}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/teaching-tools.test.ts","line":36}}
+{"fn":"validateRegularPumping","args":["aaaabbbb",4,{"x":"aa","y":"aa","z":"bbbb"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/teaching-tools.test.ts","line":29}}
+{"fn":"validateRegularPumping","args":["aaaabbbb",3,{"x":"aa","y":"aa","z":"bbbb"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/teaching-tools.test.ts","line":31}}

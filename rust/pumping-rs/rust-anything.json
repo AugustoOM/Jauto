@@ -1,0 +1,126 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/pumping-lemma.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "pumping-rs",
+  "exports": [
+    {
+      "name": "validateRegularPumping",
+      "file": "packages/core/src/pumping-lemma.ts",
+      "line": 14,
+      "params": [
+        {
+          "name": "word",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pumpingLength",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "parts",
+          "ts_type": "RegularPumpingDecomposition",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pumpRegular",
+      "file": "packages/core/src/pumping-lemma.ts",
+      "line": 28,
+      "params": [
+        {
+          "name": "parts",
+          "ts_type": "RegularPumpingDecomposition",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "exponent",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateContextFreePumping",
+      "file": "packages/core/src/pumping-lemma.ts",
+      "line": 34,
+      "params": [
+        {
+          "name": "word",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pumpingLength",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "parts",
+          "ts_type": "ContextFreePumpingDecomposition",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pumpContextFree",
+      "file": "packages/core/src/pumping-lemma.ts",
+      "line": 48,
+      "params": [
+        {
+          "name": "parts",
+          "ts_type": "ContextFreePumpingDecomposition",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "exponent",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-pumping-cases.mjs"
+  }
+}
