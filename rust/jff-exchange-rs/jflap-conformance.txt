@@ -1,0 +1,18 @@
+asfirst.jff: automata.turing.TuringMachineBuildingBlocks
+cfUserFirst.jff: pumping.cf.AnBnCn
+eight-tapes.jff: expected JFLAP rejection (supports 1-5 tapes)
+ex1.3a.jff: automata.fsa.FiniteStateAutomaton
+ex5.1.jff: automata.pda.PushdownAutomaton
+ex9-anbncn.jff: automata.turing.TuringMachine
+five-tapes.jff: automata.turing.TuringMachine
+integer-ids.jff: automata.fsa.FiniteStateAutomaton
+lsystem1.jff: grammar.lsystem.LSystem
+mealyNOT.jff: automata.mealy.MealyMachine
+mooreNOT.jff: automata.mealy.MooreMachine
+pdaexample.jff: automata.pda.PushdownAutomaton
+regExprToNfa.jff: regular.RegularExpression
+regGrammarToNFA.jff: grammar.UnboundGrammar
+regUserFirst.jff: pumping.reg.AnBn
+turingAnBnCnMulti.jff: automata.turing.TuringMachine
+Decoded 15 exports with JFLAP 7.1
+Expected tape-limit rejections: 1

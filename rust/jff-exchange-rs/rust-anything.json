@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/jff/src/migration-jff.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "jff-exchange-rs",
+  "exports": [
+    {
+      "name": "evaluateJff",
+      "file": "packages/jff/src/migration-jff.ts",
+      "line": 24,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "(| { action: 'parse' | 'parse-automaton' | 'parse-blocks' | 'round-trip'; xml: string }\n  | { action: 'serialize' | 'serialize-blocks'; document: (| (Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number })\n  | RegularExpressionDocument\n  | GrammarDocument\n  | LSystemDocument\n  | PumpingLemmaDocument\n  | TuringBlockMachine\n  | MealyMachine\n  | MooreMachine) }\n  | { action: 'session'; xmls: readonly string[] })",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-jff-cases.mjs"
+  }
+}
