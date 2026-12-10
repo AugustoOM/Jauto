@@ -1,0 +1,16 @@
+[package]
+name = "jauto-simulator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Incremental and batch automata simulation for Jauto"
+
+[dependencies]
+jauto-core = { path = "../jauto-core" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+jauto-jff = { path = "../jauto-jff" }

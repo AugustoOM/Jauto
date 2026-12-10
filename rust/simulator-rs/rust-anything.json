@@ -1,0 +1,174 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/simulator/src/migration-runners.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "simulator-rs",
+  "exports": [
+    {
+      "name": "replayDFA",
+      "file": "packages/simulator/src/migration-runners.ts",
+      "line": 92,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<FATransition, 'fa'>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "actions",
+          "ts_type": "readonly ({ type: 'step' | 'reset' | 'cancel' | 'snapshot' } | { type: 'run'; maxSteps?: number })[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "RunnerFrame[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "replayNFA",
+      "file": "packages/simulator/src/migration-runners.ts",
+      "line": 100,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<FATransition, 'fa'>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "actions",
+          "ts_type": "readonly ({ type: 'step' | 'reset' | 'cancel' | 'snapshot' } | { type: 'run'; maxSteps?: number })[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "RunnerFrame[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "replayPDA",
+      "file": "packages/simulator/src/migration-runners.ts",
+      "line": 108,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<PDATransition, 'pda'>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "actions",
+          "ts_type": "readonly ({ type: 'step' | 'reset' | 'cancel' | 'snapshot' } | { type: 'run'; maxSteps?: number })[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "RunnerFrame[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "replayTM",
+      "file": "packages/simulator/src/migration-runners.ts",
+      "line": 116,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<TMTransition, 'turing'> & { readonly tapes: number }",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "actions",
+          "ts_type": "readonly ({ type: 'step' | 'reset' | 'cancel' | 'snapshot' } | { type: 'run'; maxSteps?: number })[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "TMRunnerOptions",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "RunnerFrame[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "runBlocks",
+      "file": "packages/simulator/src/migration-runners.ts",
+      "line": 125,
+      "params": [
+        {
+          "name": "machine",
+          "ts_type": "TuringBlockMachine",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "maxSteps",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "TuringBlockRunResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-simulator-cases.mjs"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "seed": 20261222,
+  "rounds": 1,
+  "cases": 990,
+  "passed": 990,
+  "failed": 0,
+  "missing": [],
+  "mismatches": [],
+  "kept": 0,
+  "recording": "C:\\Programacion\\Jauto\\rust\\simulator-rs\\cases.jsonl"
+}
