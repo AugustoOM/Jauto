@@ -1,0 +1,45 @@
+{
+  "node": "v22.22.3",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "steps_per_word": 10000,
+  "words_per_batch": 32,
+  "ts_run_one": {
+    "median_ms": 1.2102000000000004,
+    "min_ms": 0.6062999999999903,
+    "p95_ms": 2.1987000000000023,
+    "samples": 21
+  },
+  "ts_step_one": {
+    "median_ms": 0.8966999999999956,
+    "min_ms": 0.5965999999999951,
+    "p95_ms": 1.4128999999999934,
+    "samples": 21
+  },
+  "rust_scalar_one": {
+    "median_ms": 0.2793000000000063,
+    "min_ms": 0.2487000000000137,
+    "p95_ms": 0.35439999999999827,
+    "samples": 21
+  },
+  "ts_batch": {
+    "median_ms": 34.42870000000005,
+    "min_ms": 31.769200000000012,
+    "p95_ms": 39.3922,
+    "samples": 21
+  },
+  "rust_run_batch": {
+    "median_ms": 8.479000000000042,
+    "min_ms": 7.923900000000003,
+    "p95_ms": 9.033300000000054,
+    "samples": 21
+  },
+  "rust_retained_batch": {
+    "median_ms": 1.181100000000015,
+    "min_ms": 1.0585000000000946,
+    "p95_ms": 1.4742000000001099,
+    "samples": 21
+  },
+  "retained_setup": "construction excluded; inputs retained in Rust; generated --batch acceptDFA:input uses rayon",
+  "run_batch_speedup": 4.060467036207085,
+  "retained_batch_speedup": 29.149690966048272
+}

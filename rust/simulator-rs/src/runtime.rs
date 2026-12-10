@@ -2,6 +2,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 
 #[cfg(test)]
 #[path = "runtime_tests.rs"]
@@ -157,7 +158,7 @@ fn action(v: &Value) -> Action {
         direction: string(v, "move"),
     }
 }
-#[derive(Debug, Clone, Copy, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct TmOptions {
     pub accept_by_final_state: Option<bool>,
@@ -201,10 +202,10 @@ impl Branch {
 pub struct Runner {
     kind: RunnerKind,
     input: Vec<u16>,
-    initial: String,
-    states: HashMap<String, bool>,
-    edges: Vec<Edge>,
-    outgoing: HashMap<String, Vec<usize>>,
+    initial_is_final: bool,
+    states: Arc<HashMap<String, bool>>,
+    edges: Arc<Vec<Edge>>,
+    outgoing: Arc<HashMap<String, Vec<usize>>>,
     branches: Vec<Branch>,
     initial_branches: Vec<Branch>,
     initial_transitions: Vec<String>,
@@ -247,16 +248,18 @@ impl Runner {
             for state in &state_list {
                 let es: Vec<_> = edges.iter().filter(|e| e.from == state.id).collect();
                 let key = |e: &Edge| {
-                    e.actions
-                        .iter()
-                        .map(|a| {
-                            if a.read.is_empty() {
-                                vec![9633]
-                            } else {
-                                a.read.clone()
-                            }
-                        })
-                        .collect::<Vec<_>>()
+                    let mut key = vec![];
+                    for (i, a) in e.actions.iter().enumerate() {
+                        if i > 0 {
+                            key.push(0);
+                        }
+                        if a.read.is_empty() {
+                            key.push(9633);
+                        } else {
+                            key.extend(&a.read);
+                        }
+                    }
+                    key
                 };
                 if es
                     .iter()
@@ -326,13 +329,17 @@ impl Runner {
         } else {
             vec![]
         };
+        let initial_is_final = state_list
+            .iter()
+            .find(|s| s.is_initial)
+            .is_some_and(|s| s.is_final);
         let mut runner = Self {
             kind,
             input,
-            initial: initial.clone(),
-            states: state_list.into_iter().map(|s| (s.id, s.is_final)).collect(),
-            edges,
-            outgoing,
+            initial_is_final,
+            states: Arc::new(state_list.into_iter().map(|s| (s.id, s.is_final)).collect()),
+            edges: Arc::new(edges),
+            outgoing: Arc::new(outgoing),
             branches: vec![Branch::new(initial)],
             initial_branches: vec![],
             initial_transitions: vec![],
@@ -356,6 +363,24 @@ impl Runner {
         runner.reset();
         Ok(runner)
     }
+    /// Start an independent input while sharing the compiled machine and epsilon closure.
+    pub fn for_input(&self, input: &str) -> Self {
+        let mut runner = self.clone();
+        runner.input = input.encode_utf16().collect();
+        if self.kind == RunnerKind::Tm {
+            runner.initial_tapes = (0..self.initial_tapes.len())
+                .map(|i| {
+                    if i == 0 && !runner.input.is_empty() {
+                        runner.input.clone()
+                    } else {
+                        vec![9633]
+                    }
+                })
+                .collect();
+        }
+        runner.reset();
+        runner
+    }
     pub fn reset(&mut self) {
         self.branches = self.initial_branches.clone();
         self.step_index = 0;
@@ -366,7 +391,7 @@ impl Runner {
         self.tapes = self.initial_tapes.clone();
         self.heads = vec![0; self.tapes.len()];
         self.halt_reason = if self.kind == RunnerKind::Tm
-            && self.is_final(&self.initial)
+            && self.initial_is_final
             && self.options.accept_by_final_state.unwrap_or(true)
         {
             Some(true)
@@ -531,7 +556,7 @@ impl Runner {
         let config = self.current_config();
         let configurations:Vec<_>=self.branches.iter().map(|b| {
             let id=if self.kind==RunnerKind::Tm {json!(format!("{}\0{}\0{}",b.state,self.heads.iter().map(usize::to_string).collect::<Vec<_>>().join(","),self.step_index))}else if self.kind==RunnerKind::Pda {let mut u:Vec<_>=format!("{}\0{}\0",b.state,b.index).encode_utf16().collect();for (i,c) in b.stack.iter().enumerate() {if i>0{u.push(1)}u.push(*c)}text(&u)}else{json!(b.key(false))};
-            let mut branch=json!({"id":id,"config":if self.kind==RunnerKind::Tm {config.clone()}else{self.config(b)},"path":b.last.iter().collect::<Vec<_>>()});if let Some(last)=&b.last {branch["transitionId"]=json!(last)}branch
+            let mut branch=json!({"id":id,"config":if self.kind==RunnerKind::Tm {config.clone()}else{self.config(b)},"path":b.last.iter().filter(|id|!id.is_empty()).collect::<Vec<_>>()});if let Some(last)=&b.last {branch["transitionId"]=json!(last)}branch
         }).collect();
         let mut step = json!({"config":config,"configurations":configurations,"transitionIds":executed,"status":status.as_str(),"stepIndex":self.step_index});
         if status == Status::Accepted
@@ -576,6 +601,8 @@ impl Runner {
                 candidate.last = Some(e.id.clone());
                 if track_path {
                     candidate.path.push(e.id.clone());
+                } else {
+                    candidate.path.clear();
                 }
                 if self.kind == RunnerKind::Pda {
                     candidate
@@ -700,6 +727,38 @@ impl Runner {
     /// Run without materializing step snapshots or accepting paths, for batch callers.
     pub fn run_summary(&mut self, max_steps: f64) -> Result<Value> {
         let limit = budget(max_steps, false)?;
+        if self.kind == RunnerKind::Dfa {
+            // The batch result needs only the terminal configuration: keep state and
+            // input offsets locally, avoiding branch/path allocations on every step.
+            let initial_state = self.branches[0].state.clone();
+            let mut state = initial_state.as_str();
+            let mut index = self.branches[0].index;
+            let mut last = None;
+            for _ in 0..limit {
+                if self.canceled || self.halted || index == self.input.len() {
+                    break;
+                }
+                let edge = self
+                    .indices(state)
+                    .iter()
+                    .map(|&i| &self.edges[i])
+                    .find(|e| !e.read.is_empty() && self.input[index..].starts_with(&e.read));
+                let Some(edge) = edge else {
+                    self.halted = true;
+                    break;
+                };
+                state = &edge.to;
+                index += edge.read.len();
+                last = Some(edge.id.as_str());
+                self.step_index += 1;
+            }
+            self.branches[0].state = state.to_owned();
+            self.branches[0].index = index;
+            if let Some(last) = last {
+                self.branches[0].last = Some(last.to_owned());
+            }
+            return Ok(self.summary());
+        }
         for _ in 0..limit {
             self.advance(false);
             if self.status() != Status::Running {

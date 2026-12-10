@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! Incremental runners with detached snapshots, exact transition witnesses and explicit limits.
+pub mod batch;
 pub mod blocks;
+pub use batch::{BatchKind, BatchRequest, run_batch};
 pub mod runtime;
 pub use blocks::BlockRunResult;
 use jauto_core::{FiniteAutomaton, PushdownAutomaton, TuringMachine};

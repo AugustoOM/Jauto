@@ -1,0 +1,72 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/simulator/src/migration-batch.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "simulator-batch-rs",
+  "exports": [
+    {
+      "name": "runBatch",
+      "file": "packages/simulator/src/migration-batch.ts",
+      "line": 17,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "BatchRequest",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "acceptDFA",
+      "file": "packages/simulator/src/migration-batch.ts",
+      "line": 34,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<FATransition, 'fa'>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "maxSteps",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "batches": [
+    {
+      "function": "acceptDFA",
+      "param": "input"
+    }
+  ],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-simulator-batch-cases.mjs"
+  }
+}

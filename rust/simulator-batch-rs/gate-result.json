@@ -1,0 +1,126 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-10T02:14:13Z",
+  "port": "49b8fe06892463aa",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 495,
+    "total": 495
+  },
+  "progress": {
+    "passing": 495,
+    "known_failing": 0,
+    "failing": 0,
+    "total": 495,
+    "listed": 0
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "5 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "Cargo.lock matches Cargo.toml"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "1141 lines of Rust in 5 files for 2363 lines of TypeScript/JavaScript in 30 files the recorded cases ran (V8 coverage of `record`) (0.5x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "4 tests, 13 assertions, none removed since the last passing gate"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the original fails on purpose nowhere"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built rust\\simulator-batch-rs\\simulator_batch_rs.node"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "495 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 495 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "every export has a recorded case"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports runBatch, acceptDFA"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "495/495 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "60 fresh and 50 perturbed inputs match the original (seed 334457496, 2.0s); drawn within the domain in rust-anything.json (generator `node scripts/generate-simulator-batch-cases.mjs`)"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": [
+    "5 `unsafe` uses kept with `// SAFETY:`. Anneal (alpha, https://github.com/google/anneal) can prove such code free of undefined behavior against a spec, but it is not installed: on x86-64 Linux, `cargo install --locked cargo-anneal` and `cargo anneal setup`, then add anneal/request.json with its spec and proof, and gate runs it"
+  ]
+}
