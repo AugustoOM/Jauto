@@ -149,6 +149,12 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Alcance:** ~1,377 líneas en `packages/simulator/src/`.
 
+**Avance verificado:**
+- [x] Runners DFA, NFA, PDA, TM de 1–8 cintas y building blocks promovidos a `jauto-simulator`, con errores tipados y constructores sobre modelos de `jauto-core`.
+- [x] Trazas, ramas, testigos, reinicio, cancelación y límites certificados contra TS: 450 casos y gate aprobado.
+- [x] `run_batch` nativo con máquina compartida y sin serialización por paso: 495 casos y gate aprobado.
+- [x] Fuzz: 990 casos incrementales y 1.181 de batch coincidentes. Benchmark de 32 palabras de 10.000 pasos: 34,43 ms TS frente a 8,48 ms Rust (4,06×); puente `--batch` con entradas retenidas/rayon, 1,18 ms (29,15×). Evidencias y condiciones en [rust/PHASE3.md](rust/PHASE3.md).
+
 **Implementación en Rust:**
 - `dfa-runner`, `nfa-runner` (cierre-epsilon, transiciones multi-carácter con coincidencia por prefijos), `pda-runner` (pila inicial `Z`, exploración BFS deduplicada, límite explícito de configuraciones), `tm-runner` (1–8 cintas, perfiles de aceptación por estado final / parada, rechazo previo de TM no determinista o atajos no soportados) y `turing-block-runner`.
 - Trazas completas idénticas al contrato actual: IDs de transición atravesados, configuraciones activas, identidades de rama, testigos de aceptación (`acceptingPath`) y estados terminales diferenciados (`accepted`, `rejected`, `step-limit`, `configuration-limit`, `invalid`, `canceled`).
@@ -160,6 +166,8 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - Aprobar `rust-anything gate`.
 
 **Criterio de salida:** Paridad conductual 100% en `diff` y `gate` para todos los simuladores; mejora medida en ejecución por lotes respecto a los `74.13 ms` de TS.
+
+**Resultado de fase 3 (2026-12-09):** completada en los dominios documentados: 945 casos permanentes coincidentes y ambos gates aprobados. La mejora usa comparación contemporánea de la misma carga (4,06× en `run_batch`); la línea base real registrada en fase 0 para una palabra de 10.000 pasos era 0,6295 ms, por lo que la cifra previa de 74,13 ms no se usa como denominador. Workspace verificado con 58 tests Rust y 312 tests TS más tipos/lint/formato/Clippy. La aplicación sigue usando TS hasta la integración posterior. Siguiente etapa: fase 4.
 
 ---
 
