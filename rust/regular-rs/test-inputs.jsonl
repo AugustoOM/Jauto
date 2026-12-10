@@ -1,0 +1,37 @@
+{"fn":"evaluateRegular","args":[{"action":"parse","source":""}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":""}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"epsilon"}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"a+a+∅"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"a+a+∅"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"symbol","value":"a"}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"()+a"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"()+a"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"union","alternatives":[{"kind":"epsilon"},{"kind":"symbol","value":"a"}]}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"😀+\\+"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"😀+\\+"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"union","alternatives":[{"kind":"symbol","value":"😀"},{"kind":"symbol","value":"+"}]}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"(a+b)**"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"(a+b)**"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"star","expression":{"kind":"union","alternatives":[{"kind":"symbol","value":"a"},{"kind":"symbol","value":"b"}]}}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"\\!∅"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"\\!∅"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"empty"}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"+"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"+"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"a b"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":8}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"a b"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":9}}
+{"fn":"evaluateRegular","args":[{"action":"format","expression":{"kind":"concat","factors":[{"kind":"symbol","value":"a"},{"kind":"symbol","value":" "},{"kind":"symbol","value":"b"}]}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":10}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"*"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":16}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"*"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":17}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":")"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":16}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":")"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":17}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"(😀"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":16}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"(😀"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":17}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"\\"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":16}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"\\"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":17}}
+{"fn":"evaluateRegular","args":[{"action":"parse","source":"a)"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":16}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":"a)"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":17}}
+{"fn":"evaluateRegular","args":[{"action":"union","expressions":[{"kind":"empty"},{"kind":"symbol","value":"a"},{"kind":"symbol","value":"a"}]}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":21}}
+{"fn":"evaluateRegular","args":[{"action":"concat","expressions":[]}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":30}}
+{"fn":"evaluateRegular","args":[{"action":"star","expressions":[{"kind":"empty"}]}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":31}}
+{"fn":"evaluateRegular","args":[{"action":"nfa","source":{"kind":"star","expression":{"kind":"empty"}}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/core/__tests__/migration-regular.test.ts","line":35}}
