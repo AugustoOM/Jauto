@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/migration-l-system.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "lsystem-rs",
+  "exports": [
+    {
+      "name": "evaluateLSystem",
+      "file": "packages/core/src/migration-l-system.ts",
+      "line": 5,
+      "params": [
+        {
+          "name": "request",
+          "ts_type": "(| { action: 'tokenize'; value: string }\n  | { action: 'derive'; system: LSystem; iterations: number; choices: readonly number[] })",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-lsystem-cases.mjs"
+  }
+}

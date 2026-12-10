@@ -2,6 +2,7 @@
 
 pub mod fa;
 pub mod grammar;
+pub mod l_system;
 pub mod models;
 pub mod pumping;
 pub mod regular;

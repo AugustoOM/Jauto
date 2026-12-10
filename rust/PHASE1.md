@@ -36,7 +36,11 @@
 
 ## Siguiente bloque
 
-L-systems y bloques TM.
+Tipos de bloques TM; luego validación conjunta de la fase 1.
+
+## L-systems
+
+Tokenización y derivación paralela promovidas a `l_system`. La frontera `migration-l-system.ts` sustituye el callback por una secuencia serializable de elecciones y conserva el valor por defecto 0. Gate aprobado con 184/184 casos y cobertura TS 100%. Se usa el conjunto exacto de espacios de JS (incluye BOM, excluye NEL), la última regla para cada símbolo y el mismo orden de invocación del chooser. El corpus incluye elecciones y presupuestos inválidos.
 
 ## Lemas de bombeo
 
