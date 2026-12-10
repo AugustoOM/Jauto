@@ -121,12 +121,12 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Avance verificado:**
 - [x] Primitivas XML y errores tipados en `jauto-jff`, con sesión TS local opcional para verificación reproducible; 212 casos coincidentes y gate aprobado. Evidencia en [rust/PHASE2.md](rust/PHASE2.md).
-- [ ] Importación/exportación FA, PDA y TM de 1–8 cintas.
-- [ ] Familias extendidas y building blocks.
-- [ ] Corpus oficial, gate y reapertura externa con JFLAP 7.1.
+- [x] Importación/exportación FA, PDA y TM de 1–8 cintas.
+- [x] Familias extendidas y building blocks.
+- [x] Corpus oficial, gate de intercambio con 491 casos y reapertura externa de 15 exportaciones con JFLAP 7.1. JFLAP admite 1–5 cintas; el rechazo de 8 se verifica por separado y Jauto conserva 1–8. Fase 2 terminada.
 
 **Implementación en Rust:**
-- Reemplazar `fast-xml-parser` por `quick-xml` + `roxmltree` (sin soporte de DTD ni entidades custom, manteniendo el límite de 5 MB en importación).
+- Reemplazar `fast-xml-parser` por `quick-xml` + `roxmltree` (sin soporte de DTD ni entidades custom, manteniendo el límite TS de 5.000.000 unidades UTF-16 en importación).
 - Preservar **exactamente** las reglas de [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md):
   - Escape estricto de texto XML y rechazo de caracteres prohibidos por XML.
   - Preservación de espacios en blanco semánticos en símbolos de transición y notas.
@@ -140,6 +140,8 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - **Prueba externa obligatoria:** reabrir `.jff` generados por `jauto-jff` con `JFLAP7.1_With_Source.jar` (`file.XMLCodec.decode`), repitiendo la verificación documentada en [docs/conformance/JFLAP_7_1.md](docs/conformance/JFLAP_7_1.md).
 
 **Criterio de salida:** Todos los fixtures oficiales y tests de `@jauto/jff` pasan `gate` y abren sin errores en JFLAP 7.1.
+
+**Resultado:** cumplido para los 13 fixtures oficiales y las exportaciones representativas; 703 casos de fase 2 coinciden con TS. La prueba externa confirma el límite de 5 cintas de JFLAP 7.1; los casos de 6–8 mantienen round-trip en Jauto y no se declaran reabribles por ese destino.
 
 ---
 

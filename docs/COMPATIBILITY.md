@@ -46,6 +46,8 @@ Fixtures and their provenance are version-controlled so normal tests do not depe
 
 Current automated exchange checks validate exported XML independently and enforce JFLAP-compatible integer state IDs. A representative multi-state export has also been decoded by JFLAP 7.1 itself; see [the recorded evidence](conformance/JFLAP_7_1.md).
 
+The Rust phase 2 codecs also reexport all 13 official fixtures successfully through JFLAP's decoder. Multi-tape compatibility has a target-specific limit: Jauto preserves and executes 1–8 tapes, but the official JFLAP 7.1 `XMLCodec` accepts only 1–5. A five-tape Rust export was accepted and an eight-tape export produced the expected explicit rejection. Do not treat 6–8 tape round-trips within Jauto as successful reopening in JFLAP 7.1.
+
 ## References
 
 - [JFLAP 7.1 source archive](https://www.jflap.org/jflaptmp/july27-18/JFLAP7.1_With_Source.jar)
