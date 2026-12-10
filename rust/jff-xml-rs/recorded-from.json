@@ -1,0 +1,64 @@
+{
+  "unit": "packages/jff/src/migration-xml.ts",
+  "files": 3,
+  "fingerprint": "614a10ba261bd00f",
+  "file_sha256": {
+    "packages/jff/src/errors.ts": "a8d2e75c4108009cd7ee04bff4c21239a2bbf51e2ef38eeffcaa1acc320b35a0",
+    "packages/jff/src/migration-xml.ts": "efdce3d447c8fa64d52e6ff74d93fc6afca97cdf82acf400ea8d87262b0e2137",
+    "packages/jff/src/xml.ts": "f3efd24d93f7621419d7760386fe455754b14c89b830df3a100cb3b12bee717e"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": "C.UTF-8",
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 212,
+  "cases_hash": "63197ca96b385da2",
+  "generated": 212,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/jff/src/errors.ts",
+    "packages/jff/src/migration-xml.ts",
+    "packages/jff/src/xml.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v22.22.3",
+    "v8": "12.4.254.21-node.56",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "es-AR"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/jff-xml-rs",
+      "--count",
+      "200",
+      "--messages",
+      "--ignore-key-order",
+      "--from-tests",
+      "--",
+      "node",
+      "scripts/record-rust-tests.mjs",
+      "@jauto/jff",
+      "rust/jff-xml-rs/test-exit-code.txt"
+    ],
+    "cwd": "../.."
+  }
+}

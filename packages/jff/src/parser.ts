@@ -13,6 +13,12 @@ export interface ParseResult {
   warnings: JFFValidationWarning[];
 }
 
+export interface ParseSession {
+  fa: { nextId(): string };
+  pda: { nextId(): string };
+  tm: { nextId(): string };
+}
+
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
@@ -22,7 +28,7 @@ const xmlParser = new XMLParser({
   isArray: (name) => ['state', 'transition', 'note'].includes(name),
 });
 
-export function parseJFF(xml: string): ParseResult {
+export function parseJFF(xml: string, session?: ParseSession): ParseResult {
   if (xml.length > 5_000_000) throw new JFFParseError('Document exceeds the 5 MB import limit');
   if (/<!DOCTYPE|<!ENTITY/i.test(xml))
     throw new JFFParseError('DTD and custom XML entities are not supported');
@@ -68,13 +74,18 @@ export function parseJFF(xml: string): ParseResult {
   let automaton: AnyAutomaton;
   switch (kind) {
     case 'fa':
-      automaton = { ...base, kind, transitions: parseFATransitions(node) };
+      automaton = { ...base, kind, transitions: parseFATransitions(node, session?.fa) };
       break;
     case 'pda':
-      automaton = { ...base, kind, transitions: parsePDATransitions(node) };
+      automaton = { ...base, kind, transitions: parsePDATransitions(node, session?.pda) };
       break;
     case 'turing':
-      automaton = { ...base, kind, tapes, transitions: parseTMTransitions(node, tapes) };
+      automaton = {
+        ...base,
+        kind,
+        tapes,
+        transitions: parseTMTransitions(node, tapes, session?.tm),
+      };
       break;
   }
   const errors = validateStructure(automaton);

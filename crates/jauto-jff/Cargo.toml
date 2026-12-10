@@ -1,0 +1,14 @@
+[package]
+name="jauto-jff"
+version.workspace=true
+edition.workspace=true
+rust-version.workspace=true
+license.workspace=true
+publish=false
+description="Strict JFLAP 7.1 document exchange for Jauto"
+[dependencies]
+jauto-core={path="../jauto-core"}
+serde.workspace=true
+serde_json.workspace=true
+quick-xml="=0.38.4"
+roxmltree="=0.21.1"

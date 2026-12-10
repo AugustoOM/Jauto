@@ -1,0 +1,12 @@
+{"fn":"evaluateXml","args":[{"action":"escape","value":" <&>\"'\r\n\t😀"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":19}}
+{"fn":"evaluateXml","args":[{"action":"decode","value":"&amp;lt;&#x1F600;"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":22}}
+{"fn":"evaluateXml","args":[{"action":"decode","value":"&#0;"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":23}}
+{"fn":"evaluateXml","args":[{"action":"escape","value":"\u0000"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":24}}
+{"fn":"evaluateXml","args":[{"action":"text","value":["x"],"context":"read"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":27}}
+{"fn":"evaluateXml","args":[{"action":"keys","value":{"unknown":""},"context":"state"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":30}}
+{"fn":"evaluateXml","args":[{"action":"number","value":" 0x10 ","context":"x"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":33}}
+{"fn":"evaluateXml","args":[{"action":"parse-layout","value":{"controlx":"-2.5"}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":34}}
+{"fn":"evaluateXml","args":[{"action":"serialize-layout","value":{"controlX":1e-7,"controlY":{"$num":"-0"}}}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":38}}
+{"fn":"evaluateXml","args":[{"action":"version","value":"1.1"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":40}}
+{"fn":"evaluateXml","args":[{"action":"node","value":" \n"}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":41}}
+{"fn":"evaluateXml","args":[{"action":"elements","value":["",{"x":"1"}]}],"from":{"source":"tests","file":"C:/Programacion/Jauto/packages/jff/__tests__/migration.test.ts","line":42}}

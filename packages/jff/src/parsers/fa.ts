@@ -16,7 +16,10 @@ class FATransitionIdGenerator {
 
 const globalGenerator = new FATransitionIdGenerator();
 
-export function parseFATransitions(automatonNode: Record<string, unknown>): FATransition[] {
+export function parseFATransitions(
+  automatonNode: Record<string, unknown>,
+  generator: { nextId(): string } = globalGenerator,
+): FATransition[] {
   const raw = automatonNode[TAG.TRANSITION];
   if (!raw) return [];
 
@@ -27,7 +30,7 @@ export function parseFATransitions(automatonNode: Record<string, unknown>): FATr
     const to = xmlText(node[TAG.TO], TAG.TO).trim();
     const read = xmlText(node[TAG.READ], TAG.READ);
 
-    return { id: globalGenerator.nextId(), from, to, read, ...parseLayout(node) };
+    return { id: generator.nextId(), from, to, read, ...parseLayout(node) };
   });
 }
 

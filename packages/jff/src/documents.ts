@@ -10,7 +10,7 @@ import type {
 import { parseRegularExpression } from '@jauto/core';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { JFFParseError, JFFSerializeError } from './errors';
-import { parseJFF } from './parser';
+import { parseJFF, type ParseSession } from './parser';
 import { serializeJFF } from './serializer';
 import { parseTuringBlockJFF, serializeTuringBlockJFF } from './building-blocks';
 import { checkKeys, escapeXml, xmlElements, xmlEntityDecoder, xmlNode, xmlText } from './xml';
@@ -66,10 +66,10 @@ function documentType(xml: string): string {
 }
 
 /** Parses every JFF document family supported by Jauto. */
-export function parseJFFDocument(xml: string): JFFDocument {
+export function parseJFFDocument(xml: string, session?: ParseSession): JFFDocument {
   const type = documentType(xml);
   if (type === 'turing' && /<block\b/u.test(xml)) return parseTuringBlockJFF(xml);
-  if (type === 'fa' || type === 'pda' || type === 'turing') return parseJFF(xml).automaton;
+  if (type === 'fa' || type === 'pda' || type === 'turing') return parseJFF(xml, session).automaton;
   const root = xmlNode(parser.parse(xml), 'document');
   checkKeys(root, ['?xml', 'structure'], 'document');
   const structure = xmlNode(root.structure, 'structure');

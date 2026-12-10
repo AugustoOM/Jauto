@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const [packageName, statusPath] = process.argv.slice(2);
-if (!['@jauto/core', '@jauto/simulator'].includes(packageName) || !statusPath) {
+if (!['@jauto/core', '@jauto/simulator', '@jauto/jff'].includes(packageName) || !statusPath) {
   throw new Error('Expected a migration package and a test status path');
 }
 const args = ['--filter', packageName, 'test'];

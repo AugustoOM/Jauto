@@ -119,6 +119,12 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Alcance:** ~1,665 líneas en `packages/jff/src/`.
 
+**Avance verificado:**
+- [x] Primitivas XML y errores tipados en `jauto-jff`, con sesión TS local opcional para verificación reproducible; 212 casos coincidentes y gate aprobado. Evidencia en [rust/PHASE2.md](rust/PHASE2.md).
+- [ ] Importación/exportación FA, PDA y TM de 1–8 cintas.
+- [ ] Familias extendidas y building blocks.
+- [ ] Corpus oficial, gate y reapertura externa con JFLAP 7.1.
+
 **Implementación en Rust:**
 - Reemplazar `fast-xml-parser` por `quick-xml` + `roxmltree` (sin soporte de DTD ni entidades custom, manteniendo el límite de 5 MB en importación).
 - Preservar **exactamente** las reglas de [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md):

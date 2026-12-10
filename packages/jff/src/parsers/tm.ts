@@ -50,6 +50,7 @@ function tapeValues(value: unknown, tag: string, tapeCount: number): string[] {
 export function parseTMTransitions(
   automatonNode: Record<string, unknown>,
   tapeCount = 1,
+  generator: { nextId(): string } = globalGenerator,
 ): TMTransition[] {
   const raw = automatonNode[TAG.TRANSITION];
   if (!raw) return [];
@@ -70,7 +71,7 @@ export function parseTMTransitions(
       move: moves[index]!,
     }));
     return {
-      id: globalGenerator.nextId(),
+      id: generator.nextId(),
       from,
       to,
       ...tapeActions[0]!,
