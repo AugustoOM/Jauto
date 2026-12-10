@@ -27,6 +27,17 @@
 - Se conservan las reglas existentes, incluida la comparación por ID al detectar conflictos TM y el uso de la primera inicial en alcanzabilidad. La validación admite borradores estructuralmente inválidos y mantiene el orden de diagnósticos.
 - El dominio incluye datos con la forma de los modelos TS, Unicode escalar, campos opcionales ausentes y marcadores de números no finitos. No se afirma soporte de strings con surrogates aislados ni de propiedades opcionales presentes con `undefined` en el modelo Rust tipado.
 
+## Comandos e historial
+
+- Implementados `CommandData`, `CommandHistory`, ejecución, undo/redo, clear, etiquetas y snapshots. Incluyen alta/baja/edición de estados y transiciones, movimiento, batches anidados y reemplazos de documento.
+- La baja captura los índices originales; undo inserta las transiciones en el orden suministrado por el comando, con los mismos límites de índice de TS. No se corrige silenciosamente el comportamiento de entradas inconsistentes.
+- Certificado en `rust/history-rs`: 73/73 casos (8 errores esperados con mensaje exacto), fuzz 200/200 (semilla 20261211), 50 casos nuevos en gate y todos los chequeos aprobados. El arnés incorpora sólo las copias de modelos y mutaciones que usa el historial; el módulo de historial se promueve sin cambios al crate final y reproduce el corpus desde `tests/recorded_history.rs`.
+- Los generadores respetan la familia de las transiciones; las pruebas fijas también verifican reemplazos entre familias y su undo/redo. Continúan las restricciones de datos JSON y strings del bloque anterior.
+
 ## Siguiente bloque
 
-Comandos e historial. El resto de fase 1 (regex, transformaciones y familias extendidas) continúa pendiente.
+Regex y transformaciones FA; después gramáticas, transductores, L-systems, pumping y bloques TM.
+
+## Validación conjunta
+
+Tras promover historial: `cargo test --workspace` pasa 15 tests (incluidos cuatro tests que reproducen los 675 casos TS), `cargo clippy --workspace --all-targets -- -D warnings` y `cargo fmt --all -- --check` correctos. `pnpm exec turbo run test typecheck lint --force` completa 24 tareas sin caché: 262 tests TS, tipos y lint correctos. El crate de entrega depende únicamente de serde y serde_json.

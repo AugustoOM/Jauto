@@ -1,0 +1,42 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/migration-history.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "history-rs",
+  "exports": [
+    {
+      "name": "replayHistory",
+      "file": "packages/core/src/migration-history.ts",
+      "line": 73,
+      "params": [
+        {
+          "name": "initial",
+          "ts_type": "(Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number })",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "actions",
+          "ts_type": "readonly ({ type: 'execute'; command: (| { type: 'add-state'; state: AutomatonState }\n  | { type: 'remove-state'; state: AutomatonState; connectedTransitions: readonly (FATransition | PDATransition | TMTransition)[] }\n  | { type: 'move-state'; stateId: string; oldX: number; oldY: number; newX: number; newY: number }\n  | {\n      type: 'update-state';\n      stateId: string;\n      oldProps: Partial<Omit<AutomatonState, 'id'>>;\n      newProps: Partial<Omit<AutomatonState, 'id'>>;\n    }\n  | { type: 'add-transition'; transition: (FATransition | PDATransition | TMTransition) }\n  | { type: 'remove-transition'; transition: (FATransition | PDATransition | TMTransition) }\n  | {\n      type: 'update-transition';\n      transitionId: string;\n      oldProps: Partial<Omit<(FATransition | PDATransition | TMTransition), 'id'>>;\n      newProps: Partial<Omit<(FATransition | PDATransition | TMTransition), 'id'>>;\n    }\n  | { type: 'replace'; label: string; replacement: (Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number }) }\n  | { type: 'batch'; label: string; commands: readonly (| { type: 'add-state'; state: AutomatonState }\n  | { type: 'remove-state'; state: AutomatonState; connectedTransitions: readonly (FATransition | PDATransition | TMTransition)[] }\n  | { type: 'move-state'; stateId: string; oldX: number; oldY: number; newX: number; newY: number }\n  | {\n      type: 'update-state';\n      stateId: string;\n      oldProps: Partial<Omit<AutomatonState, 'id'>>;\n      newProps: Partial<Omit<AutomatonState, 'id'>>;\n    }\n  | { type: 'add-transition'; transition: (FATransition | PDATransition | TMTransition) }\n  | { type: 'remove-transition'; transition: (FATransition | PDATransition | TMTransition) }\n  | {\n      type: 'update-transition';\n      transitionId: string;\n      oldProps: Partial<Omit<(FATransition | PDATransition | TMTransition), 'id'>>;\n      newProps: Partial<Omit<(FATransition | PDATransition | TMTransition), 'id'>>;\n    }\n  | { type: 'replace'; label: string; replacement: (FiniteAutomaton | PushdownAutomaton | TuringMachine) }\n  | { type: 'batch'; label: string; commands: readonly (| { type: 'add-state'; state: AutomatonState }\n  | { type: 'remove-state'; state: AutomatonState; connectedTransitions: readonly AnyTransition[] }\n  | { type: 'move-state'; stateId: string; oldX: number; oldY: number; newX: number; newY: number }\n  | {\n      type: 'update-state';\n      stateId: string;\n      oldProps: Partial<Omit<AutomatonState, 'id'>>;\n      newProps: Partial<Omit<AutomatonState, 'id'>>;\n    }\n  | { type: 'add-transition'; transition: AnyTransition }\n  | { type: 'remove-transition'; transition: AnyTransition }\n  | {\n      type: 'update-transition';\n      transitionId: string;\n      oldProps: Partial<Omit<AnyTransition, 'id'>>;\n      newProps: Partial<Omit<AnyTransition, 'id'>>;\n    }\n  | { type: 'replace'; label: string; replacement: AnyAutomaton }\n  | { type: 'batch'; label: string; commands: readonly CommandData[] })[] })[] }) } | { type: 'undo' | 'redo' | 'clear' })[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "HistorySnapshot[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-history-cases.mjs"
+  }
+}

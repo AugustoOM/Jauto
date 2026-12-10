@@ -30,6 +30,18 @@ const transitions = [
 const initial: FiniteAutomaton = { kind: 'fa', states, transitions };
 
 describe('serializable history facade', () => {
+  it('preserves duplicate ID exceptions from the original commands', () => {
+    expect(() =>
+      replayHistory(initial, [
+        { type: 'execute', command: { type: 'add-state', state: states[0]! } },
+      ]),
+    ).toThrow('State ID already exists: 0');
+    expect(() =>
+      replayHistory(initial, [
+        { type: 'execute', command: { type: 'add-transition', transition: transitions[0]! } },
+      ]),
+    ).toThrow('Transition ID already exists: a');
+  });
   const newState = { ...states[0]!, id: '3', name: 'q3', isInitial: false };
   const newTransition = { id: 'd', from: '0', to: '2', read: 'ab' };
   const commands: [CommandData, () => Command][] = [

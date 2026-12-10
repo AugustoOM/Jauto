@@ -1,0 +1,84 @@
+{
+  "unit": "packages/core/src/migration-history.ts",
+  "files": 13,
+  "fingerprint": "b6adf8fb8f5d4003",
+  "file_sha256": {
+    "packages/core/src/commands/add-state.ts": "c2456c368292f4c0dec906800f2596eb374ceed347cacfdfea9b0f9de32a6f6f",
+    "packages/core/src/commands/add-transition.ts": "bdff6c1600a79c8cf803393b01cb39600099d13fa96ef3a91acff815cb3f3938",
+    "packages/core/src/commands/batch.ts": "f923dadfa2fb8b07df99ee968ab757bfa18a947e2d91591f078aed36311ee464",
+    "packages/core/src/commands/history.ts": "594623e8c1fbcae723371a66219fe9a0d8ec910049ee40903498ac7ac1ba8a95",
+    "packages/core/src/commands/index.ts": "b2c21b028d274692f0ef2fe57f7e24da4e74f9daf00f3dd15904262d56fa1348",
+    "packages/core/src/commands/move-state.ts": "8c68f95bdad50e1c8adbe9c4989002928a99f86faacaf6f6b049d6a0a5e82e38",
+    "packages/core/src/commands/remove-state.ts": "865278bcc95500400faa46eb9f26d810bf6ca9e5ecf9a53e9f25df70a93aaf1c",
+    "packages/core/src/commands/remove-transition.ts": "51368b2723e79c76b4168d7f83669fe7fb4732b707fa8e341baa639126c6c5e5",
+    "packages/core/src/commands/replace-automaton.ts": "f3d13bb0df4bd200f3f7c31b7e14a13ac7bd901c6a632a178344d9c3a01d5bd7",
+    "packages/core/src/commands/update-state.ts": "d125d9cc5f667dc2f91885daa4b282ce4ba730e34ebc791b7154e69e61a211c3",
+    "packages/core/src/commands/update-transition.ts": "b152d0c1f590e75a835927a5ebd18fb42a1709a33772fff8e3a3554979bd46d7",
+    "packages/core/src/graph.ts": "3670ecb9653e5762d82b71c6b93419d1379be1a3475ad2f402237be3d5b22d12",
+    "packages/core/src/migration-history.ts": "f4421689670da324ca3e4f57894ea071d88a7c38fcc484908c364483749597a5"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": "C.UTF-8",
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 73,
+  "cases_hash": "b4305fcd90d9867e",
+  "generated": 73,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/core/src/commands/add-state.ts",
+    "packages/core/src/commands/add-transition.ts",
+    "packages/core/src/commands/batch.ts",
+    "packages/core/src/commands/history.ts",
+    "packages/core/src/commands/index.ts",
+    "packages/core/src/commands/move-state.ts",
+    "packages/core/src/commands/remove-state.ts",
+    "packages/core/src/commands/remove-transition.ts",
+    "packages/core/src/commands/replace-automaton.ts",
+    "packages/core/src/commands/update-state.ts",
+    "packages/core/src/commands/update-transition.ts",
+    "packages/core/src/graph.ts",
+    "packages/core/src/migration-history.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v22.22.3",
+    "v8": "12.4.254.21-node.56",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "es-AR"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/history-rs",
+      "--count",
+      "60",
+      "--messages",
+      "--ignore-key-order",
+      "--from-tests",
+      "--",
+      "node",
+      "scripts/record-rust-tests.mjs",
+      "@jauto/core",
+      "rust/history-rs/test-exit-code.txt"
+    ],
+    "cwd": "../.."
+  }
+}
