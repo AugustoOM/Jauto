@@ -111,6 +111,8 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Criterio de salida:** 100% de casos grabados de `@jauto/core` coinciden en `diff` y pasan `gate`; `cargo test -p jauto-core` verde.
 
+**Resultado de fase 1 (2026-12-09):** Completada en los dominios documentados en [rust/PHASE1.md](rust/PHASE1.md): diez corpus permanentes con 2.252 casos coincidentes, gates de todos los puertos ejecutables aprobados y tipos de bloques TM verificados por serde. Validación conjunta: 36 tests Rust, clippy sin warnings, fmt correcto y 279 tests TS más tipos/lint sin caché. Cada funcionalidad se incorporó mediante un commit separado. Siguiente paso: fase 2 (`jauto-jff`); la ejecución de building blocks permanece en fase 3.
+
 ---
 
 ### Fase 2 — Migración de `@jauto/jff` → `crates/jauto-jff`

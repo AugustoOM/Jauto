@@ -34,9 +34,9 @@
 - Certificado en `rust/history-rs`: 73/73 casos (8 errores esperados con mensaje exacto), fuzz 200/200 (semilla 20261211), 50 casos nuevos en gate y todos los chequeos aprobados. El arnés incorpora sólo las copias de modelos y mutaciones que usa el historial; el módulo de historial se promueve sin cambios al crate final y reproduce el corpus desde `tests/recorded_history.rs`.
 - Los generadores respetan la familia de las transiciones; las pruebas fijas también verifican reemplazos entre familias y su undo/redo. Continúan las restricciones de datos JSON y strings del bloque anterior.
 
-## Siguiente bloque
+## Estado de cierre
 
-Fase 2: intercambio JFF, fixtures oficiales y prueba externa de conformidad con JFLAP 7.1.
+Fase 1 completada dentro de los dominios de datos documentados y certificados. El siguiente bloque es fase 2: intercambio JFF, fixtures oficiales y prueba externa de conformidad con JFLAP 7.1. Las implementaciones TS continúan como referencia; no se habilitan los puentes N-API en el frontend.
 
 ## Tipos de building blocks TM
 
@@ -60,7 +60,7 @@ Clasificación, Earley y CYK promovidos a `grammar`. Gate aprobado con 312/312 c
 
 ## Expresiones regulares
 
-Parser/formateador JFLAP, normalización union/concat/star y construcción de Thompson promovidos a `regular`. Certificación en `rust/regular-rs`: 197/197 casos, incluidos errores con posición exacta y AST sin normalizar, más held-out aprobado. Los offsets del parser cuentan puntos de código como el original (`[...source]`), y el formateador mantiene el escape de símbolos completos de la API AST. Las operaciones con rest y el objeto `regularExpressionOperations` se verifican mediante una fachada de datos. Se conserva el corpus en `tests/recorded_regular.rs`.
+Parser/formateador JFLAP, normalización union/concat/star y construcción de Thompson promovidos a `regular`. Certificación en `rust/regular-rs`: 197/197 casos, incluidos errores con posición exacta y AST sin normalizar, más held-out aprobado. Los offsets del parser cuentan puntos de código como el original (`[...source]`), y el formateador mantiene el escape de símbolos completos de la API AST. Las operaciones con rest y el objeto `regularExpressionOperations` se verifican mediante una fachada de datos (star recibe una expresión). Se conserva el corpus en `tests/recorded_regular.rs`.
 
 ## Transformaciones FA
 
@@ -68,4 +68,17 @@ Determinización con expansión de etiquetas, refinamiento de particiones para m
 
 ## Validación conjunta
 
-Tras promover historial: `cargo test --workspace` pasa 15 tests (incluidos cuatro tests que reproducen los 675 casos TS), `cargo clippy --workspace --all-targets -- -D warnings` y `cargo fmt --all -- --check` correctos. `pnpm exec turbo run test typecheck lint --force` completa 24 tareas sin caché: 262 tests TS, tipos y lint correctos. El crate de entrega depende únicamente de serde y serde_json.
+Al cierre de fase 1, `cargo test --workspace` pasa 36 tests: 26 unitarios y 10 que reproducen los 2.252 casos grabados de TS. `cargo clippy --workspace --all-targets -- -D warnings` y `cargo fmt --all -- --check` correctos. `pnpm exec turbo run test typecheck lint --force` completa 24 tareas sin caché: 279 tests TS en 44 archivos, tipos y lint correctos. El crate de entrega depende únicamente de serde y serde_json.
+
+La certificación adicional de esta entrega queda en los archivos `gate-result.json` de cada puente:
+
+| Unidad | Casos grabados, todos coinciden | Casos de fuzz adicionales, todos coinciden | Semilla de fuzz |
+| --- | ---: | ---: | ---: |
+| Regex / Thompson | 197 | 239 | 20261212 |
+| Transformaciones FA | 244 | 441 | 20261213 |
+| Gramáticas / Earley / CYK | 312 | 391 | 20261214 |
+| Mealy / Moore | 155 | 249 | 20261215 |
+| Pumping | 485 | 797 | 20261216 |
+| L-systems | 184 | 191 | 20261217 |
+
+Los generadores acotan tamaños y profundidad para que la verificación sea reproducible sin agotar recursos. Los resultados certifican esos dominios; no equivalen a una prueba formal de todas las entradas posibles. Se conservan mensajes y clases de errores integrados, sin tolerancia numérica ni diferencias conocidas aceptadas. Las excepciones esperadas forman parte de los corpus y no son tests fallidos.
