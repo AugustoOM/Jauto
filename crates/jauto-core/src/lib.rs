@@ -7,6 +7,7 @@ pub mod models;
 pub mod pumping;
 pub mod regular;
 pub mod transducers;
+pub mod turing_blocks;
 pub use models::*;
 pub mod ids;
 pub use ids::{IdAction, IdCounterExhausted, IdGenerator, IdKind, IdReference, replay_ids};

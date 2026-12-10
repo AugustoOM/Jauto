@@ -36,7 +36,11 @@
 
 ## Siguiente bloque
 
-Tipos de bloques TM; luego validación conjunta de la fase 1.
+Fase 2: intercambio JFF, fixtures oficiales y prueba externa de conformidad con JFLAP 7.1.
+
+## Tipos de building blocks TM
+
+`turing_blocks` representa estados con bloques anidados, tags, transiciones y `blockEdge` opcional, reutilizando los modelos base y preservando propiedades adicionales. La cantidad de cintas usa un tipo que sólo serializa el valor 1. Hay tests de round-trip recursivo, campos opcionales, coordenadas especiales y rechazo de familia/cintas incorrectas. El archivo TS contiene sólo interfaces (`analyze`: 0 exports ejecutables y 0 bridgeables), por lo que no hay comportamiento para grabar ni un port callable al que aplicar gate. La ejecución `runTuringBlockMachine` pertenece a fase 3 y no se da por portada aquí.
 
 ## L-systems
 

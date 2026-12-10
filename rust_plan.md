@@ -89,7 +89,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - [x] Operaciones de grafo, alfabetos y validación: 239/239 casos, fuzz 495/495, cobertura TS 100% y gate aprobado; corpus permanente en `jauto-core`.
 - [x] Comandos e historial: 73/73 casos, fuzz 200/200 y gate aprobado; incluye índices exactos al deshacer, batches y reemplazos, con corpus permanente.
 - [x] Regex y transformaciones FA: parser/formateador, operaciones de AST, Thompson, determinización, minimización y eliminación GNFA certificados con gate; corpus permanentes en `jauto-core`.
-- [ ] Gramáticas, transductores, L-systems, pumping y bloques TM.
+- [x] Gramáticas, transductores, L-systems y pumping certificados con gate y corpus permanentes; modelos recursivos de bloques TM verificados por serde (el TS sólo define interfaces, sin exports ejecutables). El runner de bloques sigue en fase 3.
 
 **Orden sugerido de unidades en `rust-anything`:**
 1. **Modelos, IDs y grafo** (`types.ts`, `ids.ts`, `graph.ts`, `alphabets.ts`, `validation.ts`):
