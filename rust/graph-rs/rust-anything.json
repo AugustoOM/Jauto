@@ -1,0 +1,66 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/migration-graph.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "graph-rs",
+  "exports": [
+    {
+      "name": "editGraph",
+      "file": "packages/core/src/migration-graph.ts",
+      "line": 63,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "(Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number })",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "action",
+          "ts_type": "(| { type: 'add-state'; state: AutomatonState }\n  | { type: 'remove-state'; stateId: string }\n  | { type: 'update-state'; stateId: string; updates: Partial<Omit<AutomatonState, 'id'>> }\n  | { type: 'add-transition'; transition: (FATransition | PDATransition | TMTransition) }\n  | { type: 'remove-transition'; transitionId: string }\n  | {\n      type: 'update-transition';\n      transitionId: string;\n      updates: Partial<Omit<(FATransition | PDATransition | TMTransition), 'id'>>;\n    })",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number })",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "inspectGraph",
+      "file": "packages/core/src/migration-graph.ts",
+      "line": 80,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "(Automaton<FATransition, 'fa'> | Automaton<PDATransition, 'pda'> | Automaton<TMTransition, 'turing'> & { readonly tapes: number })",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "stateId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "GraphInspection",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-graph-cases.mjs"
+  }
+}

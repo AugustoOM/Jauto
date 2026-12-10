@@ -19,6 +19,14 @@
 - Los contadores Rust usan `u64` y devuelven un error tipado al agotarse, sin wraparound. Las secuencias certificadas arrancan de cero; no se afirma equivalencia con los redondeos de Number JS por encima de 2^53.
 - Los puentes tienen su propio `[workspace]` para no incorporarse al workspace de entrega. También se volvió a aprobar gate de modelos después de crear el workspace raíz.
 
+## Grafo, alfabetos y validación
+
+- Promovidos los módulos `graph`, `alphabets`, `validation` e `inspection` a `jauto-core` después de aprobar gate en `rust/graph-rs`. La edición clona el documento, conserva el orden y rechaza los mismos IDs duplicados.
+- La fachada expone edición, búsquedas (incluida la forma con predicado por ID), aristas entrantes/salientes, alfabetos ordenados y todos los diagnósticos. Los alfabetos de entrada/pila/cinta usan puntos de código; el alfabeto histórico de grafo conserva etiquetas completas y no incorpora las cintas secundarias, tal como TS.
+- Certificación: 239/239 casos, incluidos 16 errores esperados con mensaje exacto; 495/495 casos nuevos de fuzz (semilla 424242), y 99 nuevos + 50 perturbados en gate. Cobertura del cierre TS: 100% de 488 líneas. Corpus permanente en `tests/recorded_graph.rs`.
+- Se conservan las reglas existentes, incluida la comparación por ID al detectar conflictos TM y el uso de la primera inicial en alcanzabilidad. La validación admite borradores estructuralmente inválidos y mantiene el orden de diagnósticos.
+- El dominio incluye datos con la forma de los modelos TS, Unicode escalar, campos opcionales ausentes y marcadores de números no finitos. No se afirma soporte de strings con surrogates aislados ni de propiedades opcionales presentes con `undefined` en el modelo Rust tipado.
+
 ## Siguiente bloque
 
-Grafo, alfabetos y validación. El resto de fase 1 (comandos, regex, transformaciones y familias extendidas) continúa pendiente.
+Comandos e historial. El resto de fase 1 (regex, transformaciones y familias extendidas) continúa pendiente.

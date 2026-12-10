@@ -1,0 +1,96 @@
+{
+  "unit": "packages/core/src/migration-graph.ts",
+  "files": 4,
+  "fingerprint": "b7ce97cb985be6a5",
+  "file_sha256": {
+    "packages/core/src/alphabets.ts": "0c4911497629cc8c38c7d54d655bafc49ee049b3c9feb8864e6a729c412700b0",
+    "packages/core/src/graph.ts": "3670ecb9653e5762d82b71c6b93419d1379be1a3475ad2f402237be3d5b22d12",
+    "packages/core/src/migration-graph.ts": "d9fe7c82dfbcc90dffbe66bd625f73eba077c9a69cd1d1fd775582dca28af6b8",
+    "packages/core/src/validation.ts": "903136465c34bc9cc92bf1574ec8c345776fed78e82bd29761d2a3e5463840b1"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": "C.UTF-8",
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 239,
+  "cases_hash": "db96239f3199291d",
+  "coverage": {
+    "lines": 488,
+    "reached": 488,
+    "files": [
+      {
+        "file": "packages/core/src/alphabets.ts",
+        "lines": 27,
+        "reached": 27,
+        "missed": ""
+      },
+      {
+        "file": "packages/core/src/graph.ts",
+        "lines": 124,
+        "reached": 124,
+        "missed": ""
+      },
+      {
+        "file": "packages/core/src/migration-graph.ts",
+        "lines": 96,
+        "reached": 96,
+        "missed": ""
+      },
+      {
+        "file": "packages/core/src/validation.ts",
+        "lines": 241,
+        "reached": 241,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 239,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/core/src/alphabets.ts",
+    "packages/core/src/graph.ts",
+    "packages/core/src/migration-graph.ts",
+    "packages/core/src/validation.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v22.22.3",
+    "v8": "12.4.254.21-node.56",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "es-AR"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/graph-rs",
+      "--count",
+      "100",
+      "--messages",
+      "--ignore-key-order",
+      "--from-tests",
+      "--",
+      "node",
+      "scripts/record-rust-tests.mjs",
+      "@jauto/core",
+      "rust/graph-rs/test-exit-code.txt"
+    ],
+    "cwd": "../.."
+  }
+}
