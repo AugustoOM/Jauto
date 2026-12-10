@@ -88,7 +88,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - [x] IDs con estado explícito y prevención de colisiones: 208/208 casos, fuzz 98/98 y gate aprobado; promovidos a `crates/jauto-core/src/ids.rs` con corpus permanente.
 - [x] Operaciones de grafo, alfabetos y validación: 239/239 casos, fuzz 495/495, cobertura TS 100% y gate aprobado; corpus permanente en `jauto-core`.
 - [x] Comandos e historial: 73/73 casos, fuzz 200/200 y gate aprobado; incluye índices exactos al deshacer, batches y reemplazos, con corpus permanente.
-- [ ] Regex y transformaciones FA.
+- [x] Regex y transformaciones FA: parser/formateador, operaciones de AST, Thompson, determinización, minimización y eliminación GNFA certificados con gate; corpus permanentes en `jauto-core`.
 - [ ] Gramáticas, transductores, L-systems, pumping y bloques TM.
 
 **Orden sugerido de unidades en `rust-anything`:**

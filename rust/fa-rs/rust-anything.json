@@ -1,0 +1,72 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/fa-transformations.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "fa-rs",
+  "exports": [
+    {
+      "name": "determinize",
+      "file": "packages/core/src/fa-transformations.ts",
+      "line": 34,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<FATransition, 'fa'>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Automaton<FATransition, 'fa'>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "minimizeDFA",
+      "file": "packages/core/src/fa-transformations.ts",
+      "line": 102,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "Automaton<FATransition, 'fa'>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Automaton<FATransition, 'fa'>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "finiteAutomatonToRegularExpression",
+      "file": "packages/core/src/fa-transformations.ts",
+      "line": 178,
+      "params": [
+        {
+          "name": "automaton",
+          "ts_type": "Automaton<FATransition, 'fa'>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "ignore_key_order": true,
+  "messages": true,
+  "end_state": "scaffold",
+  "domain": {
+    "generator": "node scripts/generate-fa-cases.mjs"
+  }
+}

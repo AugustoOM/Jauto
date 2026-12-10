@@ -36,11 +36,15 @@
 
 ## Siguiente bloque
 
-Transformaciones FA; después gramáticas, transductores, L-systems, pumping y bloques TM.
+Gramáticas, transductores, L-systems, pumping y bloques TM.
 
 ## Expresiones regulares
 
 Parser/formateador JFLAP, normalización union/concat/star y construcción de Thompson promovidos a `regular`. Certificación en `rust/regular-rs`: 197/197 casos, incluidos errores con posición exacta y AST sin normalizar, más held-out aprobado. Los offsets del parser cuentan puntos de código como el original (`[...source]`), y el formateador mantiene el escape de símbolos completos de la API AST. Las operaciones con rest y el objeto `regularExpressionOperations` se verifican mediante una fachada de datos. Se conserva el corpus en `tests/recorded_regular.rs`.
+
+## Transformaciones FA
+
+Determinización con expansión de etiquetas, refinamiento de particiones para minimización y eliminación GNFA promovidos a `fa`. Gate aprobado con 244/244 casos, incluidos autómatas sin inicial, y 141 entradas nuevas held-out. Los órdenes de JS se conservan, incluida la ordenación lexicográfica UTF-16 (distinta de UTF-8 para algunos símbolos) y las claves compuestas con NUL. El corpus se reproduce en `tests/recorded_fa.rs`; se incluye el caso mínimo de cuatro estados para `(a+b)*abb`.
 
 ## Validación conjunta
 
