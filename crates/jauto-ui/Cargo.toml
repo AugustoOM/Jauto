@@ -1,0 +1,19 @@
+[package]
+name = "jauto-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { version = "=0.7.10", default-features = false, features = ["lib"] }
+jauto-core = { path = "../jauto-core" }
+jauto-jff = { path = "../jauto-jff" }
+jauto-simulator = { path = "../jauto-simulator" }
+jauto-platform = { path = "../jauto-platform" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+dioxus-ssr = "=0.7.10"
