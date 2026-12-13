@@ -13,7 +13,7 @@ test('runs native batch outcomes including epsilon and rejection',async({page})=
   await open(page,xml);await page.getByRole('tab',{name:'Batch testing'}).click();await page.getByLabel('Batch inputs').fill('aa\n\nb');await page.getByRole('button',{name:'Run batch',exact:true}).click();const rows=page.locator('.batch-results tbody tr');await expect(rows).toHaveCount(3);await expect(rows.nth(0)).toContainText('accepted');await expect(rows.nth(1)).toContainText('ε');await expect(rows.nth(1)).toContainText('accepted');await expect(rows.nth(2)).toContainText('rejected');
 });
 test('shows PDA stack and all three Turing tapes from vendor fixtures',async({page})=>{
-  const root=new URL('../../../../packages/jff/__tests__/fixtures/official/',import.meta.url);
+  const root=new URL('../../../jauto-jff/tests/fixtures/official/',import.meta.url);
   await open(page,await readFile(new URL('pdaexample.jff',root),'utf8'));await page.getByLabel('Input string').fill('ab');await page.getByRole('button',{name:'Reset',exact:true}).click();await expect(page.getByLabel('Stack',{exact:true})).toContainText('Z');
   await page.getByRole('button',{name:/Jauto Automata/}).click();const choice=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open',exact:true}).click();await (await choice).setFiles(new URL('turingAnBnCnMulti.jff',root).pathname.replace(/^\/([A-Za-z]:)/,'$1'));await page.getByLabel('Input string').fill('abc');await page.getByRole('button',{name:'Reset',exact:true}).click();await expect(page.locator('.tape-view')).toHaveCount(3);await expect(page.locator('.tape-cell.head')).toHaveCount(3);
 });

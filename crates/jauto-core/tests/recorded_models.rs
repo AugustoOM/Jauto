@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 
 #[test]
 fn replays_the_original_typescript_recording() {
-    let corpus = include_str!("../../../rust/models-rs/cases.jsonl");
+    let corpus = include_str!("fixtures/recordings/models.jsonl");
     for (index, line) in corpus.lines().enumerate() {
         let case: Value = serde_json::from_str(line).unwrap();
         let result = match serde_json::from_value::<AutomatonKind>(case["args"][0].clone()) {

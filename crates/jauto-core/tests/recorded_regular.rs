@@ -3,7 +3,7 @@ use serde_json::Value;
 
 #[test]
 fn replays_regular_expression_cases() {
-    for (i, line) in include_str!("../../../rust/regular-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/regular.jsonl")
         .lines()
         .enumerate()
     {

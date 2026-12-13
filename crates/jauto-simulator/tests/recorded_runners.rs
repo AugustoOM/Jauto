@@ -5,7 +5,7 @@ use jauto_simulator::{
 use serde_json::Value;
 #[test]
 fn replays_all_five_simulators_including_traces_and_errors() {
-    for (i, line) in include_str!("../../../rust/simulator-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/simulator.jsonl")
         .lines()
         .enumerate()
     {
@@ -56,7 +56,7 @@ fn replays_all_five_simulators_including_traces_and_errors() {
 #[test]
 fn typed_entrypoints_execute_official_languages() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/jff/__tests__/fixtures/official");
+        .join("../jauto-jff/tests/fixtures/official");
     for (file, words) in [
         ("ex1.3a.jff", vec!["aa", "aaaabbb"]),
         ("ex5.1.jff", vec!["abb", "aabbb"]),

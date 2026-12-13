@@ -2,7 +2,7 @@ use jauto_jff::{error::JffErrorKind, xml};
 use serde_json::Value;
 #[test]
 fn replays_xml_contract() {
-    for (i, line) in include_str!("../../../rust/jff-xml-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/jff-xml.jsonl")
         .lines()
         .enumerate()
     {

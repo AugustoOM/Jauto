@@ -2,7 +2,7 @@ use jauto_core::{Automaton, fa};
 use serde_json::Value;
 #[test]
 fn replays_fa_transformations() {
-    for (i, line) in include_str!("../../../rust/fa-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/fa.jsonl")
         .lines()
         .enumerate()
     {

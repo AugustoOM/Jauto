@@ -2,7 +2,7 @@ use jauto_core::transducers::{Transducer, run_transducer};
 use serde_json::Value;
 #[test]
 fn replays_transducer_cases() {
-    for (i, line) in include_str!("../../../rust/transducers-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/transducers.jsonl")
         .lines()
         .enumerate()
     {

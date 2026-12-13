@@ -26,7 +26,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ))?);
         return Ok(());
     }
-    let sample = include_str!("../../../packages/jff/__tests__/fixtures/official/ex1.3a.jff");
+    let sample = include_str!("../../jauto-jff/tests/fixtures/official/ex1.3a.jff");
     fs::write(root.join("source.jff"), sample)?;
     let stage = |name: &str| -> std::io::Result<()> { fs::write(root.join("progress.txt"), name) };
     pollster::block_on(async {

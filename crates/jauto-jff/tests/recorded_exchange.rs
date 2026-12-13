@@ -5,7 +5,7 @@ use jauto_jff::{
 use serde_json::{Value, json};
 #[test]
 fn replays_all_document_families_and_exact_xml() {
-    for (i, line) in include_str!("../../../rust/jff-exchange-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/jff-exchange.jsonl")
         .lines()
         .enumerate()
     {
@@ -18,8 +18,7 @@ fn replays_all_document_families_and_exact_xml() {
 }
 #[test]
 fn typed_api_preserves_official_fixtures_and_passes_an_independent_xml_parser() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/jff/__tests__/fixtures/official");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/official");
     let mut count = 0;
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
@@ -129,7 +128,7 @@ fn numeric_export_ids_preserve_existing_ids_and_remap_endpoints() {
 
 #[test]
 fn typed_block_entrypoints_preserve_the_official_embedded_machine() {
-    let xml = include_str!("../../../packages/jff/__tests__/fixtures/official/asfirst.jff");
+    let xml = include_str!("fixtures/official/asfirst.jff");
     let machine = jauto_jff::parse_turing_block_jff(xml).unwrap();
     let exported = jauto_jff::serialize_turing_block_jff(&machine).unwrap();
     let reopened = jauto_jff::parse_turing_block_jff(&exported).unwrap();

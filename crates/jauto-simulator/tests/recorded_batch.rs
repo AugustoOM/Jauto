@@ -2,7 +2,7 @@ use jauto_simulator::{batch, runtime};
 use serde_json::Value;
 #[test]
 fn replays_batch_summaries_and_scalar_acceptance() {
-    for (i, line) in include_str!("../../../rust/simulator-batch-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/simulator-batch.jsonl")
         .lines()
         .enumerate()
     {

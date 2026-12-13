@@ -3,7 +3,7 @@ use serde_json::Value;
 
 #[test]
 fn replays_the_original_id_allocation_recording() {
-    let corpus = include_str!("../../../rust/ids-rs/cases.jsonl");
+    let corpus = include_str!("fixtures/recordings/ids.jsonl");
     for (index, line) in corpus.lines().enumerate() {
         let case: Value = serde_json::from_str(line).unwrap();
         let actions: Vec<IdAction> = serde_json::from_value(case["args"][0].clone()).unwrap();

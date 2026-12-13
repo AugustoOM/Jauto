@@ -3,7 +3,7 @@ use jauto_core::pumping::*;
 use serde_json::Value;
 #[test]
 fn replays_pumping_cases() {
-    for (i, line) in include_str!("../../../rust/pumping-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/pumping.jsonl")
         .lines()
         .enumerate()
     {

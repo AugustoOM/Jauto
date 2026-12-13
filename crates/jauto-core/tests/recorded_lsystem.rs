@@ -2,7 +2,7 @@ use jauto_core::l_system::evaluate_l_system;
 use serde_json::Value;
 #[test]
 fn replays_lsystem_cases() {
-    for (i, line) in include_str!("../../../rust/lsystem-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/lsystem.jsonl")
         .lines()
         .enumerate()
     {

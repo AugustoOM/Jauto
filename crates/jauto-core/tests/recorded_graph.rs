@@ -7,7 +7,7 @@ use serde_json::Value;
 
 #[test]
 fn replays_the_original_graph_alphabet_and_validation_recording() {
-    for (index, line) in include_str!("../../../rust/graph-rs/cases.jsonl")
+    for (index, line) in include_str!("fixtures/recordings/graph.jsonl")
         .lines()
         .enumerate()
     {

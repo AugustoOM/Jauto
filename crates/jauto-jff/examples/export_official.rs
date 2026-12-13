@@ -4,8 +4,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output =
         std::path::PathBuf::from(std::env::args().nth(1).ok_or("expected export directory")?);
     std::fs::create_dir_all(&output)?;
-    let input = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/jff/__tests__/fixtures/official");
+    let input = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/official");
     let mut paths = std::fs::read_dir(input)?
         .map(|e| e.map(|entry| entry.path()))
         .collect::<std::io::Result<Vec<_>>>()?;

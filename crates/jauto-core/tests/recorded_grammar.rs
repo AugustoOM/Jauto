@@ -3,7 +3,7 @@ use jauto_core::grammar::{self, Grammar};
 use serde_json::Value;
 #[test]
 fn replays_grammar_cases() {
-    for (i, line) in include_str!("../../../rust/grammar-rs/cases.jsonl")
+    for (i, line) in include_str!("fixtures/recordings/grammar.jsonl")
         .lines()
         .enumerate()
     {

@@ -3,7 +3,7 @@ use serde_json::Value;
 
 #[test]
 fn replays_the_original_command_history_recording() {
-    for (index, line) in include_str!("../../../rust/history-rs/cases.jsonl")
+    for (index, line) in include_str!("fixtures/recordings/history.jsonl")
         .lines()
         .enumerate()
     {
