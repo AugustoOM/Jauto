@@ -175,6 +175,12 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Alcance:** Sustituir `packages/file-io` (~211 líneas), `apps/desktop/src-tauri/src/lib.rs` (~224 líneas) y `apps/desktop/src/renderer/src/DesktopFileService.ts`.
 
+**Avance verificado:**
+- [x] `PlatformServices`, modelos y errores tipados; helpers JFF sobre `jauto-jff`, con diagnósticos y serialización previa a los efectos.
+- [x] Desktop con `rfd` + `std::fs`, guardado directo/Guardar como, PNG y recuperación en app-data con reemplazo de checkpoints.
+- [x] Web/WASM con selección/cancelación de archivos, descargas Blob, recuperación `localStorage` y guard de `beforeunload`.
+- [x] Nueve tests de plataforma nativa, 14 tests con WASM real en Chromium y smoke de diálogos reales de Windows aprobados. Evidencias y reproducción en [rust/PHASE4.md](rust/PHASE4.md).
+
 - Definir un `trait PlatformServices` (o módulo condicional `#[cfg(target_arch = "wasm32")]` / `#[cfg(not(target_arch = "wasm32"))]`) con:
   - `open_jff() -> Result<Option<OpenedFile>, PlatformError>`
   - `save_jff(default_name, content, current_path) -> Result<Option<SavedFile>, PlatformError>`
@@ -185,6 +191,8 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - En **Web (`apps/jauto-web`)**: usar `web-sys` / `gloo-file` / `<input type="file">` y descarga de `Blob` para `.jff` y `.png`, además de `beforeunload` para proteger trabajo sin guardar.
 
 **Criterio de salida:** Abrir, Guardar, Guardar como, Exportar PNG y recuperación de borradores funcionan en Web y Desktop sin depender de `@tauri-apps/*`.
+
+**Resultado de fase 4 (2026-12-13):** capa Rust completa y verificada en harnesses nativo/Web sin Tauri; 67 tests Rust, 312 tests TS heredados y 14 de navegador aprobados, junto con formato, Clippy nativo/WASM y tipos/lint. CI incorpora el workspace Rust y las pruebas WASM/Chromium. Los servicios Vue/Tauri permanecen operativos hasta el reemplazo e integración del frontend Dioxus de fase 5; no se declara retirada esa interfaz.
 
 ---
 
