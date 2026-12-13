@@ -69,3 +69,6 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: cargo clippy -p jauto-platform --target wasm32-unknown-unknown --all-targets -- -D warnings
       - run: pnpm test:platform-web
+      - run: cargo install dioxus-cli --version 0.7.11 --locked --features disable-telemetry
+      - run: cargo clippy -p jauto-ui --target wasm32-unknown-unknown --all-targets -- -D warnings
+      - run: pnpm test:rust-ui

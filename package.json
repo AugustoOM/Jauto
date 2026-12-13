@@ -14,7 +14,9 @@
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",
     "check:release-version": "node scripts/check-release-version.mjs",
-    "test:platform-web": "node scripts/build-platform-web.mjs && playwright test -c crates/jauto-platform/tests/browser/playwright.config.mjs"
+    "test:platform-web": "node scripts/build-platform-web.mjs && playwright test -c crates/jauto-platform/tests/browser/playwright.config.mjs",
+    "build:rust-ui": "node scripts/build-rust-ui.mjs",
+    "test:rust-ui": "node scripts/build-rust-ui.mjs && playwright test -c crates/jauto-ui/tests/browser/playwright.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
