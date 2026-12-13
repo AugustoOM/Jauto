@@ -200,6 +200,8 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Alcance:** ~5,887 líneas entre `packages/ui`, `apps/web` y `apps/desktop/src/renderer`.
 
+**Implementación y pruebas:** editor compartido Dioxus disponible en Web y Desktop; validación local Windows/Chromium y correcciones de recuperación, modales y resize documentadas en [rust/PHASE5.md](rust/PHASE5.md). Suite: 74 pruebas Rust, 20 del editor Web, 14 de plataforma Web y 312 heredadas TS. Benchmark 500/4.000 con recorte y paridad PNG nativo/WASM verificados. La retirada de Vue/Tauri y la distribución se mantienen en fase 6.
+
 > [!NOTE]
 > **`rust-anything` no aplica en esta fase.** Se realizará como reescritura directa en Dioxus (0.6+/0.7+), validada con tests unitarios/componentes y pruebas de interacción manuales y automatizadas en WebView/navegador.
 

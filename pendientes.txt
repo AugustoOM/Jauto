@@ -1,2 +1,3 @@
-Cambiar el enfoque al generar nodo y/o aristas
-boton de guardar en la version desktop
+Resueltos en el editor Dioxus de fase 5 (ver rust/PHASE5.md):
+- Foco automático del inspector al generar nodos y aristas.
+- Botón Guardar visible y funcional en Desktop, además del menú nativo y Ctrl+S.
