@@ -6,6 +6,9 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[features]
+desktop = ["dep:dioxus-desktop"]
+
 [dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["lib"] }
 jauto-core = { path = "../jauto-core" }
@@ -20,6 +23,11 @@ futures-util = "0.3"
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 web-sys = { version = "0.3", features = ["Window", "Document", "Element", "Storage", "Location"] }
 wasm-bindgen = "=0.2.130"
+gloo-timers = { version = "0.3", features = ["futures"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dioxus-desktop = { version = "=0.7.10", optional = true }
+tokio = { version = "1", features = ["time"] }
 
 
 [dev-dependencies]

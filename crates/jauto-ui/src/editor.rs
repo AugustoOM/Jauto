@@ -40,6 +40,7 @@ pub fn EditorView() -> Element {
             Button {label:"Redo",disabled:!d.history.commands.can_redo(),onclick:move |_|edit(|d|d.redo())}
             Button {label:if *inspector.read(){"Hide inspector"}else{"Show inspector"},onclick:move |_|{edit(|d|d.flush_inspector());let value=!*inspector.read();inspector.set(value);}}
             Button {label:"Export PNG",onclick:move |_|{spawn(async move{edit(|d|d.flush_inspector());let machine=ui.document.read().automaton.clone();let name=ui.document.read().file_name.clone().unwrap_or_else(||"diagram".into());match geometry::diagram_png(&machine){Ok(bytes)=>{if let Err(e)=crate::platform::export(&bytes,&format!("{}.png",name.trim_end_matches(".jff"))).await{ui.message.set(Some(e.to_string()));}},Err(e)=>ui.message.set(Some(e))}});}}
+            crate::conversion::ConversionTools {}
             span {class:"modifier-hint","{ui.held_modifier.read()}"}
             span {class:"graph-count","{count} states · {edges} transitions"}
         }
@@ -49,6 +50,7 @@ pub fn EditorView() -> Element {
             if *inspector.read(){Inspector {}}
         }
         SemanticPanel {}
+        crate::simulation::SimulationControls {}
     }}
 }
 #[component]

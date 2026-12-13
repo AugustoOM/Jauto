@@ -254,7 +254,10 @@ pub async fn save_current(save_as: bool) -> bool {
 pub async fn perform(action: Action) {
     let mut ui = consume_context::<EditorSignals>();
     match action {
-        Action::Home => ui.document.write().view = View::Home,
+        Action::Home => {
+            ui.simulation.write().playing = false;
+            ui.document.write().view = View::Home;
+        }
         Action::New(kind) => {
             ui.document.write().new_document(kind);
             ui.simulation.write().stop();

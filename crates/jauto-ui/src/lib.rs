@@ -1,8 +1,10 @@
 #![forbid(unsafe_code)]
 mod app;
+mod conversion;
 mod editor;
 pub mod geometry;
 pub mod platform;
+mod simulation;
 pub mod state;
 pub use app::{Action, App, request};
 use dioxus::prelude::*;
