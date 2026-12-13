@@ -194,6 +194,11 @@ fn global_keys(event: KeyboardEvent) {
                 event.prevent_default();
                 edit(|d| d.redo());
             }
+            #[cfg(all(feature = "desktop", not(target_arch = "wasm32")))]
+            "w" => {
+                event.prevent_default();
+                request(Action::Close);
+            }
             _ => {}
         },
         Key::Delete | Key::Backspace => {
