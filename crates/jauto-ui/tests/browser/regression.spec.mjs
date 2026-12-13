@@ -18,3 +18,10 @@ test('save changes continues the pending action and exports the inspector draft'
 });
 
 
+test('modal Escape restores focus without passing Delete to the graph',async({page})=>{
+  await create(page);const trigger=page.getByRole('button',{name:'Conversions',exact:true});await trigger.click();await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Delete');await expect(page.locator('[data-state-id]')).toHaveCount(1);await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);await expect(trigger).toBeFocused();
+});
+
+

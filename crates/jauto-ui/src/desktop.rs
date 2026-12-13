@@ -126,63 +126,75 @@ pub fn use_native_shell(mut ui: EditorSignals) {
         }
     });
     dioxus_desktop::use_muda_event_handler(move |event| {
-        if *ui.busy.read() {
-            return;
-        }
-        if ui.document.read().view != crate::state::View::Editor
-            && matches!(
-                event.id().as_ref(),
-                "menu:save" | "menu:save-as" | "menu:undo" | "menu:redo" | "menu:export-png"
-            )
-        {
-            return;
-        }
-        match event.id().as_ref() {
-            "menu:home" => app::request(Action::Home),
-            "menu:new-fa" => app::request(Action::New(jauto_core::AutomatonKind::Fa)),
-            "menu:new-pda" => app::request(Action::New(jauto_core::AutomatonKind::Pda)),
-            "menu:new-tm" => app::request(Action::New(jauto_core::AutomatonKind::Turing)),
-            "menu:open" => app::request(Action::Open),
-            "menu:close" => app::request(Action::Close),
-            "menu:save" => {
-                spawn(async {
-                    app::save_current(false).await;
-                });
+        let id = event.id().as_ref().to_owned();
+        spawn(async move {
+            let modal = document::eval("return !!document.querySelector('dialog[open]')")
+                .await
+                .ok()
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true);
+            if modal {
+                return;
             }
-            "menu:save-as" => {
-                spawn(async {
-                    app::save_current(true).await;
-                });
+            if *ui.busy.read() {
+                return;
             }
-            "menu:undo" | "menu:redo" => {
-                let redo = event.id().as_ref() == "menu:redo";
-                spawn(async move {
-                    let command = if redo { "redo" } else { "undo" };
-                    let editable=document::eval(&format!("const e=document.activeElement;const editable=!!e?.closest('input,textarea,select,[contenteditable=true]');if(editable)document.execCommand('{command}');return editable;")).await.ok().and_then(|v|v.as_bool()).unwrap_or(false);
-                    if !editable {
-                        app::edit(|d| if redo { d.redo() } else { d.undo() });
-                    }
-                });
+            if ui.document.read().view != crate::state::View::Editor
+                && matches!(
+                    id.as_str(),
+                    "menu:save" | "menu:save-as" | "menu:undo" | "menu:redo" | "menu:export-png"
+                )
+            {
+                return;
             }
-            "menu:export-png" => {
-                spawn(async move {
-                    app::edit(|d| d.flush_inspector());
-                    let machine = ui.document.read().automaton.clone();
-                    match crate::geometry::diagram_png(&machine) {
-                        Ok(bytes) => {
-                            if let Err(e) = crate::platform::export(&bytes, "diagram.png").await {
-                                ui.message.set(Some(e.to_string()));
-                            }
+            match id.as_str() {
+                "menu:home" => app::request(Action::Home),
+                "menu:new-fa" => app::request(Action::New(jauto_core::AutomatonKind::Fa)),
+                "menu:new-pda" => app::request(Action::New(jauto_core::AutomatonKind::Pda)),
+                "menu:new-tm" => app::request(Action::New(jauto_core::AutomatonKind::Turing)),
+                "menu:open" => app::request(Action::Open),
+                "menu:close" => app::request(Action::Close),
+                "menu:save" => {
+                    spawn(async {
+                        app::save_current(false).await;
+                    });
+                }
+                "menu:save-as" => {
+                    spawn(async {
+                        app::save_current(true).await;
+                    });
+                }
+                "menu:undo" | "menu:redo" => {
+                    let redo = id == "menu:redo";
+                    spawn(async move {
+                        let command = if redo { "redo" } else { "undo" };
+                        let editable=document::eval(&format!("const e=document.activeElement;const editable=!!e?.closest('input,textarea,select,[contenteditable=true]');if(editable)document.execCommand('{command}');return editable;")).await.ok().and_then(|v|v.as_bool()).unwrap_or(false);
+                        if !editable {
+                            app::edit(|d| if redo { d.redo() } else { d.undo() });
                         }
-                        Err(e) => ui.message.set(Some(e)),
-                    }
-                });
+                    });
+                }
+                "menu:export-png" => {
+                    spawn(async move {
+                        app::edit(|d| d.flush_inspector());
+                        let machine = ui.document.read().automaton.clone();
+                        match crate::geometry::diagram_png(&machine) {
+                            Ok(bytes) => {
+                                if let Err(e) = crate::platform::export(&bytes, "diagram.png").await
+                                {
+                                    ui.message.set(Some(e.to_string()));
+                                }
+                            }
+                            Err(e) => ui.message.set(Some(e)),
+                        }
+                    });
+                }
+                "menu:theme" => {
+                    let value = !*ui.light.read();
+                    ui.light.set(value);
+                }
+                _ => {}
             }
-            "menu:theme" => {
-                let value = !*ui.light.read();
-                ui.light.set(value);
-            }
-            _ => {}
-        }
+        });
     });
 }

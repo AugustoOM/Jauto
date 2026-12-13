@@ -303,7 +303,7 @@ pub async fn perform(action: Action) {
 fn UnsavedDialog(action: Action) -> Element {
     let mut shell = use_context::<Shell>();
     let ui = use_context::<EditorSignals>();
-    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{if event.key()==Key::Escape {event.prevent_default();if !*ui.busy.read(){shell.pending.set(None);}}},
+    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{event.stop_propagation();if event.key()==Key::Escape {event.prevent_default();if !*ui.busy.read(){shell.pending.set(None);}}},
         h2 {id:"unsaved-title","Save changes before continuing?"}p {"Your current document has unsaved changes."}
         div {class:"dialog-actions",
             Button {label:"Cancel".to_string(),disabled:*ui.busy.read(),onclick:move |_|shell.pending.set(None)}
