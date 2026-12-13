@@ -1,0 +1,251 @@
+use crate::{
+    EditorSignals, platform,
+    state::{Tool, View},
+    use_editor_signals,
+};
+use dioxus::prelude::*;
+use futures_util::StreamExt;
+use jauto_core::AutomatonKind;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Action {
+    Home,
+    New(AutomatonKind),
+    Open,
+    Close,
+}
+#[derive(Clone, Copy)]
+pub struct Shell {
+    pub pending: Signal<Option<Action>>,
+}
+#[derive(Clone, Copy)]
+struct Dispatcher(Coroutine<Action>);
+fn queue(action: Action) {
+    consume_context::<Dispatcher>().0.send(action);
+}
+#[component]
+pub fn Button(
+    label: String,
+    #[props(default)] title: String,
+    #[props(default)] disabled: bool,
+    #[props(default)] primary: bool,
+    #[props(default)] pressed: bool,
+    onclick: EventHandler<MouseEvent>,
+) -> Element {
+    rsx! {button {r#type:"button",class:if primary{"button primary"}else{"button"},title,disabled,aria_pressed:pressed.to_string(),onclick,"{label}"}}
+}
+#[component]
+pub fn App() -> Element {
+    let mut ui = use_editor_signals();
+    let pending = use_signal(|| None);
+    use_context_provider(|| Shell { pending });
+    let dispatcher = use_coroutine(|mut rx: UnboundedReceiver<Action>| async move {
+        while let Some(action) = rx.next().await {
+            perform(action).await;
+        }
+    });
+    use_context_provider(|| Dispatcher(dispatcher));
+    use_hook(move || match platform::load_recovery() {
+        Ok(Some(d)) => ui.document.write().restore(d),
+        Ok(None) => {}
+        Err(e) => ui.message.set(Some(e.to_string())),
+    });
+    #[cfg(target_arch = "wasm32")]
+    let unload = use_hook(|| {
+        std::rc::Rc::new(std::cell::RefCell::new(
+            jauto_platform::web::BeforeUnloadGuard::new().ok(),
+        ))
+    });
+    use_effect(move || {
+        let d = ui.document.read();
+        let dirty = d.is_dirty();
+        let result = if dirty {
+            platform::save_recovery(&jauto_platform::RecoveryDraft {
+                automaton: d.automaton.clone(),
+                file_name: d.file_name.clone(),
+                file_path: d.file_path.clone(),
+            })
+        } else {
+            platform::clear_recovery()
+        };
+        if let Err(e) = result {
+            ui.message.set(Some(e.to_string()));
+        }
+        #[cfg(target_arch = "wasm32")]
+        if let Some(guard) = unload.borrow_mut().as_mut()
+            && let Err(e) = guard.set_dirty(dirty)
+        {
+            ui.message.set(Some(e.to_string()));
+        }
+    });
+    use_effect(move || {
+        let machine = ui.document.read().automaton.clone();
+        ui.simulation.write().invalidate_if_changed(&machine);
+    });
+    let d = ui.document.read();
+    let editor = d.view == View::Editor;
+    let name = d
+        .file_name
+        .clone()
+        .unwrap_or_else(|| "Untitled.jff".to_string());
+    let dirty = d.is_dirty();
+    let light = *ui.light.read();
+    rsx! {
+        style { {include_str!("../assets/app.css")} }
+        document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
+        div {class:"app", "data-theme":if light{"light"}else{"dark"},
+            header {class:"app-header",
+                button {class:"brand",onclick:move |_|request(Action::Home),span {class:"brand-mark","J"} "Jauto" span {class:"brand-detail","Automata Studio"}}
+                if editor {div {class:"document-name",span {"{name}"} if dirty{span {class:"dirty",aria_label:"Unsaved changes","●"}}}}
+                nav {aria_label:"File actions",
+                    Button {label:"Open".to_string(),title:"Ctrl+O".to_string(),disabled:*ui.busy.read(),onclick:move |_|request(Action::Open)}
+                    if editor {
+                        Button {label:"Save".to_string(),primary:true,title:"Ctrl+S".to_string(),disabled:*ui.busy.read(),onclick:move |_|{spawn(async { save_current(false).await; });}}
+                        Button {label:"Save as".to_string(),disabled:*ui.busy.read(),onclick:move |_|{spawn(async { save_current(true).await; });}}
+                    }
+                    Button {label:if light{"Dark theme".to_string()}else{"Light theme".to_string()},onclick:move |_|{let value=!*ui.light.read();ui.light.set(value);}}
+                }
+            }
+            if let Some(message)=ui.message.read().clone(){div {class:"message",role:"alert",span {"{message}"} button {aria_label:"Dismiss message",onclick:move |_|ui.message.set(None),"×"}}}
+            if editor {Editor {}}else{Home {}}
+            if let Some(action)=*pending.read(){UnsavedDialog {action}}
+            footer {class:"app-footer",span {"JFLAP 7.1 compatible"}span {"FA · PDA · Turing machines"}}
+        }
+    }
+}
+#[component]
+fn Home() -> Element {
+    let ui = use_context::<EditorSignals>();
+    rsx! {main {class:"home",
+        div {class:"eyebrow","A SPACE FOR FORMAL LANGUAGES"}
+        h1 {"From an idea to" br {} em {"a working machine."}}
+        p {class:"intro","Build, explore and test your automata. Start with a model or open a JFLAP file."}
+        div {class:"machine-cards",
+            for (kind,title,subtitle,symbol) in [(AutomatonKind::Fa,"Finite automaton","DFA and NFA · epsilon transitions","→"),(AutomatonKind::Pda,"Pushdown automaton","States and a stack · context-free languages","≋"),(AutomatonKind::Turing,"Turing machine","Read, write and move · up to 8 tapes","▦")] {
+                button {class:"machine-card",onclick:move |_|request(Action::New(kind)),span {class:"card-symbol","{symbol}"} h2 {"{title}"}p {"{subtitle}"}span {class:"card-action","Create machine ↗"}}
+            }
+        }
+        div {class:"home-actions",Button {label:"Open JFLAP file".to_string(),onclick:move |_|request(Action::Open)}
+            if ui.document.read().can_resume(){Button {label:"Resume current document".to_string(),primary:true,onclick:move |_|{let mut ui=ui;ui.document.write().view=View::Editor;}}}
+        }
+    }}
+}
+#[component]
+fn Editor() -> Element {
+    let mut ui = use_context::<EditorSignals>();
+    let d = ui.document.read();
+    let states = jauto_core::graph::states(&d.automaton).len();
+    let edges = crate::state::transitions(&d.automaton).len();
+    rsx! {main {class:"editor",
+        div {class:"editor-toolbar",role:"toolbar",aria_label:"Graph tools",
+            for (tool,label) in [(Tool::Select,"Select"),(Tool::AddState,"Add state"),(Tool::AddTransition,"Add transition"),(Tool::Delete,"Delete")] {
+                Button {label:label.to_string(),pressed:d.tool==tool,onclick:move |_|ui.document.write().tool=tool}
+            }
+            span {class:"toolbar-divider"}
+            Button {label:"Undo".to_string(),disabled:!d.history.commands.can_undo(),onclick:move |_|edit(|d|d.undo())}
+            Button {label:"Redo".to_string(),disabled:!d.history.commands.can_redo(),onclick:move |_|edit(|d|d.redo())}
+            span {class:"graph-count","{states} states · {edges} transitions"}
+        }
+        for warning in &d.import_warnings {div {class:"warning",role:"status","{warning}"}}
+        div {class:"workspace",section {class:"canvas-shell",aria_label:"Automaton diagram",div {class:"empty-canvas",h2 {"Your machine starts here"}p {"Create states and connect them with transitions."}Button {label:"Add state".to_string(),onclick:move |_|edit(|d|{d.add_state(120.0,160.0)?;Ok(())})}}}}
+    }}
+}
+pub fn edit(f: impl FnOnce(&mut crate::state::DocumentState) -> Result<(), String>) {
+    let mut ui = consume_context::<EditorSignals>();
+    let result = f(&mut ui.document.write());
+    if let Err(error) = result {
+        ui.message.set(Some(error));
+    }
+}
+pub fn request(action: Action) {
+    let mut ui = consume_context::<EditorSignals>();
+    if *ui.busy.read() {
+        return;
+    }
+    if let Err(error) = ui.document.write().flush_inspector() {
+        ui.message.set(Some(error));
+        return;
+    }
+    if ui.document.read().is_dirty() {
+        consume_context::<Shell>().pending.set(Some(action));
+    } else {
+        queue(action);
+    }
+}
+pub async fn save_current(save_as: bool) -> bool {
+    let mut ui = consume_context::<EditorSignals>();
+    let capture = {
+        let mut d = ui.document.write();
+        if let Err(e) = d.flush_inspector() {
+            ui.message.set(Some(e));
+            return false;
+        }
+        (
+            d.token(),
+            d.automaton.clone(),
+            d.file_name
+                .clone()
+                .unwrap_or_else(|| "untitled.jff".to_string()),
+            if save_as { None } else { d.file_path.clone() },
+        )
+    };
+    ui.busy.set(true);
+    let result = platform::save(&capture.1, &capture.2, capture.3.as_deref()).await;
+    ui.busy.set(false);
+    match result {
+        Ok(Some(saved)) => {
+            let clean = ui.document.write().mark_saved(capture.0, saved);
+            if clean && let Err(e) = platform::clear_recovery() {
+                ui.message.set(Some(e.to_string()));
+            }
+            clean
+        }
+        Ok(None) => false,
+        Err(e) => {
+            ui.message.set(Some(e.to_string()));
+            false
+        }
+    }
+}
+pub async fn perform(action: Action) {
+    let mut ui = consume_context::<EditorSignals>();
+    match action {
+        Action::Home => ui.document.write().view = View::Home,
+        Action::New(kind) => {
+            ui.document.write().new_document(kind);
+            ui.simulation.write().stop();
+        }
+        Action::Open => {
+            ui.busy.set(true);
+            let result = platform::open().await;
+            ui.busy.set(false);
+            match result {
+                Ok(Some(opened)) => {
+                    ui.document.write().load(
+                        opened.automaton,
+                        Some(opened.file_name),
+                        opened.file_path,
+                        opened.warnings.into_iter().map(|w| w.message).collect(),
+                    );
+                    ui.simulation.write().stop();
+                }
+                Ok(None) => {}
+                Err(e) => ui.message.set(Some(e.to_string())),
+            }
+        }
+        Action::Close => {}
+    }
+}
+#[component]
+fn UnsavedDialog(action: Action) -> Element {
+    let mut shell = use_context::<Shell>();
+    let ui = use_context::<EditorSignals>();
+    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{if event.key()==Key::Escape {event.prevent_default();shell.pending.set(None);}},
+        h2 {id:"unsaved-title","Save changes before continuing?"}p {"Your current document has unsaved changes."}
+        div {class:"dialog-actions",
+            Button {label:"Cancel".to_string(),onclick:move |_|shell.pending.set(None)}
+            Button {label:"Discard".to_string(),disabled:*ui.busy.read(),onclick:move |_|{shell.pending.set(None);queue(action);}}
+            Button {label:"Save changes".to_string(),primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(async move {if save_current(false).await {queue(action);shell.pending.set(None);}});}}
+        }
+    }}
+}

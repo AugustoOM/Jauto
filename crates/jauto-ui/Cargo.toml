@@ -14,6 +14,13 @@ jauto-simulator = { path = "../jauto-simulator" }
 jauto-platform = { path = "../jauto-platform" }
 serde.workspace = true
 serde_json.workspace = true
+resvg = { version = "=0.51.0", default-features = false, features = ["text", "fontdb"] }
+futures-util = "0.3"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "Storage", "Location"] }
+wasm-bindgen = "=0.2.130"
+
 
 [dev-dependencies]
 dioxus-ssr = "=0.7.10"

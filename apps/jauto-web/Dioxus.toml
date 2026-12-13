@@ -1,0 +1,9 @@
+[application]
+name = "Jauto"
+default_platform = "web"
+
+[web.app]
+title = "Jauto — Automata Studio"
+
+[web.watcher]
+watch_path = ["../../crates/jauto-ui/src", "../../crates/jauto-ui/assets"]
