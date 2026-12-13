@@ -7,6 +7,8 @@ use std::future::Future;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod desktop;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
 
 pub const RECOVERY_KEY: &str = "jauto:recovery-draft:v1";
 pub const MAX_IMPORT_UNITS: usize = 5_000_000;
@@ -82,14 +84,14 @@ pub trait PlatformServices {
     fn clear_recovery_draft(&self) -> Result<()>;
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct OpenedAutomaton {
     pub automaton: Automaton,
     pub file_name: String,
     pub file_path: Option<String>,
     pub warnings: Vec<JffValidationWarning>,
 }
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct OpenedDocument {
     pub document: JffDocument,
     pub file_name: String,

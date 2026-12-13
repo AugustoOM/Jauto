@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Jauto · pruebas de plataforma</title>
+<style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:16px}button,input,textarea{font:inherit;margin:5px;padding:8px}textarea{display:block;width:95%;height:130px}pre{white-space:pre-wrap;background:#eef2f6;padding:16px}fieldset{margin:12px 0}</style>
+<h1>Jauto · pruebas de plataforma Rust</h1>
+<fieldset><legend>Archivos</legend><button id="open">Abrir</button><input id="name" aria-label="Nombre" value="máquina 😀"><button id="save">Guardar</button><button id="save-as">Guardar como</button><button id="png">Exportar PNG</button>
+<textarea id="xml" aria-label="XML">&lt;structure&gt;&lt;type&gt;fa&lt;/type&gt;&lt;automaton&gt;&lt;state id="0" name="q0"&gt;&lt;x&gt;0&lt;/x&gt;&lt;y&gt;0&lt;/y&gt;&lt;initial/&gt;&lt;final/&gt;&lt;/state&gt;&lt;/automaton&gt;&lt;/structure&gt;</textarea></fieldset>
+<fieldset><legend>Recuperación y cierre</legend><button id="draft-save">Guardar borrador</button><button id="draft-load">Restaurar borrador</button><button id="draft-clear">Borrar borrador</button><button id="dirty">Activar protección</button><button id="clean">Desactivar protección</button></fieldset>
+<fieldset><legend>Diálogos</legend><button id="confirm">Confirmar</button><button id="error">Mostrar error</button></fieldset>
+<pre id="status" role="status">Cargando WASM…</pre>
+<script type="module">
+import init,* as api from './pkg/web_smoke.js';
+await init();
+window.platform=api;
+const status=document.querySelector('#status');
+const draft={automaton:{kind:'fa',states:[],transitions:[],meta:{comment:'borrador 😀'}},fileName:'máquina 😀.jff',filePath:null};
+const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jD8kAAAAASUVORK5CYII='),c=>c.charCodeAt(0));
+window.pngBytes=Array.from(png);
+function wire(id,fn){document.getElementById(id).onclick=async()=>{status.textContent='Trabajando…';try{status.textContent=JSON.stringify({ok:await fn()},null,2);}catch(error){status.textContent=JSON.stringify({error:String(error)},null,2);}};}
+wire('open',()=>api.open_jff());
+const save=()=>api.save_jff(document.querySelector('#name').value,document.querySelector('#xml').value);
+wire('save',save);wire('save-as',save);wire('png',()=>api.export_png(png));
+wire('draft-save',()=>api.save_draft(JSON.stringify(draft)));wire('draft-load',()=>api.load_draft());wire('draft-clear',()=>api.clear_draft());
+wire('dirty',()=>api.set_dirty(true));wire('clean',()=>api.set_dirty(false));
+wire('confirm',()=>api.confirm());wire('error',()=>api.show_error());
+status.textContent='Listo';
+</script></html>

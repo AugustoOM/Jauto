@@ -18,5 +18,17 @@ rfd = "0.15"
 directories = "6"
 tempfile = "3"
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+futures-channel = "0.3"
+gloo-timers = { version = "0.3", features = ["futures"] }
+web-sys = { version = "0.3", features = ["Window", "Document", "HtmlElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "File", "FileList", "Blob", "BlobPropertyBag", "Url", "Storage", "BeforeUnloadEvent"] }
+
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 pollster = "0.4"
+
+[[example]]
+name = "web_smoke"
+crate-type = ["cdylib"]

@@ -13,10 +13,12 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",
-    "check:release-version": "node scripts/check-release-version.mjs"
+    "check:release-version": "node scripts/check-release-version.mjs",
+    "test:platform-web": "node scripts/build-platform-web.mjs && playwright test -c crates/jauto-platform/tests/browser/playwright.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/test-utils": "^2.5.0",
     "eslint": "^10.10.0",
