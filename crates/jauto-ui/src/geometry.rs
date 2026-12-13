@@ -4,12 +4,12 @@ use serde_json::Value;
 use std::collections::HashMap;
 
 pub const RADIUS: f64 = 28.0;
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Point {
     pub x: f64,
     pub y: f64,
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
     pub x: f64,
     pub y: f64,
@@ -32,7 +32,7 @@ impl Bounds {
         self.height = bottom - self.y;
     }
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Viewport {
     pub x: f64,
     pub y: f64,
@@ -71,7 +71,7 @@ impl Viewport {
         }
     }
 }
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct EdgeShape {
     pub id: String,
     pub from: String,
@@ -82,7 +82,7 @@ pub struct EdgeShape {
     pub bounds: Bounds,
     pub samples: Vec<Point>,
 }
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct RenderIndex {
     pub nodes: Vec<AutomatonState>,
     pub edges: Vec<EdgeShape>,

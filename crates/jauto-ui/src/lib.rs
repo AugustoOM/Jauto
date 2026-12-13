@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 mod app;
+mod editor;
 pub mod geometry;
 pub mod platform;
 pub mod state;
@@ -12,6 +13,7 @@ pub struct EditorSignals {
     pub light: Signal<bool>,
     pub message: Signal<Option<String>>,
     pub busy: Signal<bool>,
+    pub held_modifier: Signal<String>,
 }
 pub fn use_editor_signals() -> EditorSignals {
     let document = use_signal(state::DocumentState::default);
@@ -19,11 +21,13 @@ pub fn use_editor_signals() -> EditorSignals {
     let light = use_signal(|| false);
     let message = use_signal(|| None);
     let busy = use_signal(|| false);
+    let held_modifier = use_signal(String::new);
     use_context_provider(|| EditorSignals {
         document,
         simulation,
         light,
         message,
         busy,
+        held_modifier,
     })
 }

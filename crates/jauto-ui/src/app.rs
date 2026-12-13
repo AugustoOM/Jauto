@@ -1,8 +1,4 @@
-use crate::{
-    EditorSignals, platform,
-    state::{Tool, View},
-    use_editor_signals,
-};
+use crate::{EditorSignals, platform, state::View, use_editor_signals};
 use dioxus::prelude::*;
 use futures_util::StreamExt;
 use jauto_core::AutomatonKind;
@@ -93,7 +89,7 @@ pub fn App() -> Element {
     rsx! {
         style { {include_str!("../assets/app.css")} }
         document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
-        div {class:"app", "data-theme":if light{"light"}else{"dark"},
+        div {class:"app", "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
             header {class:"app-header",
                 button {class:"brand",onclick:move |_|request(Action::Home),span {class:"brand-mark","J"} "Jauto" span {class:"brand-detail","Automata Studio"}}
                 if editor {div {class:"document-name",span {"{name}"} if dirty{span {class:"dirty",aria_label:"Unsaved changes","●"}}}}
@@ -132,29 +128,77 @@ fn Home() -> Element {
 }
 #[component]
 fn Editor() -> Element {
-    let mut ui = use_context::<EditorSignals>();
-    let d = ui.document.read();
-    let states = jauto_core::graph::states(&d.automaton).len();
-    let edges = crate::state::transitions(&d.automaton).len();
-    rsx! {main {class:"editor",
-        div {class:"editor-toolbar",role:"toolbar",aria_label:"Graph tools",
-            for (tool,label) in [(Tool::Select,"Select"),(Tool::AddState,"Add state"),(Tool::AddTransition,"Add transition"),(Tool::Delete,"Delete")] {
-                Button {label:label.to_string(),pressed:d.tool==tool,onclick:move |_|ui.document.write().tool=tool}
-            }
-            span {class:"toolbar-divider"}
-            Button {label:"Undo".to_string(),disabled:!d.history.commands.can_undo(),onclick:move |_|edit(|d|d.undo())}
-            Button {label:"Redo".to_string(),disabled:!d.history.commands.can_redo(),onclick:move |_|edit(|d|d.redo())}
-            span {class:"graph-count","{states} states · {edges} transitions"}
-        }
-        for warning in &d.import_warnings {div {class:"warning",role:"status","{warning}"}}
-        div {class:"workspace",section {class:"canvas-shell",aria_label:"Automaton diagram",div {class:"empty-canvas",h2 {"Your machine starts here"}p {"Create states and connect them with transitions."}Button {label:"Add state".to_string(),onclick:move |_|edit(|d|{d.add_state(120.0,160.0)?;Ok(())})}}}}
-    }}
+    rsx! {crate::editor::EditorView {}}
 }
 pub fn edit(f: impl FnOnce(&mut crate::state::DocumentState) -> Result<(), String>) {
     let mut ui = consume_context::<EditorSignals>();
     let result = f(&mut ui.document.write());
     if let Err(error) = result {
         ui.message.set(Some(error));
+    }
+}
+fn global_keys(event: KeyboardEvent) {
+    let mut ui = consume_context::<EditorSignals>();
+    if event.is_composing() {
+        return;
+    }
+    let mods = event.modifiers();
+    ui.held_modifier.set(if mods.contains(Modifiers::SHIFT) {
+        "Shift: connect".into()
+    } else if mods.contains(Modifiers::CONTROL) || mods.contains(Modifiers::META) {
+        "Ctrl: delete".into()
+    } else {
+        String::new()
+    });
+    let control = mods.contains(Modifiers::CONTROL) || mods.contains(Modifiers::META);
+    match event.key() {
+        Key::Character(key) if control => match key.to_ascii_lowercase().as_str() {
+            "s" => {
+                event.prevent_default();
+                let save_as = mods.contains(Modifiers::SHIFT);
+                spawn(async move {
+                    save_current(save_as).await;
+                });
+            }
+            "o" => {
+                event.prevent_default();
+                request(Action::Open);
+            }
+            "n" => {
+                event.prevent_default();
+                request(Action::New(if mods.contains(Modifiers::ALT) {
+                    AutomatonKind::Turing
+                } else if mods.contains(Modifiers::SHIFT) {
+                    AutomatonKind::Pda
+                } else {
+                    AutomatonKind::Fa
+                }));
+            }
+            "z" => {
+                event.prevent_default();
+                edit(|d| {
+                    if mods.contains(Modifiers::SHIFT) {
+                        d.redo()
+                    } else {
+                        d.undo()
+                    }
+                });
+            }
+            "y" => {
+                event.prevent_default();
+                edit(|d| d.redo());
+            }
+            _ => {}
+        },
+        Key::Delete | Key::Backspace => {
+            event.prevent_default();
+            edit(|d| d.delete_selection());
+        }
+        Key::ArrowLeft if mods.contains(Modifiers::ALT) => {
+            event.prevent_default();
+            request(Action::Home);
+        }
+        _ => {}
     }
 }
 pub fn request(action: Action) {
