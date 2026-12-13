@@ -583,6 +583,30 @@ impl Runner {
         if self.kind == RunnerKind::Tm {
             return self.advance_tm(track_path);
         }
+        if self.kind == RunnerKind::Dfa {
+            // A DFA has one branch: advance it in place instead of cloning the
+            // complete witness at every step (quadratic on long inputs).
+            let branch = &self.branches[0];
+            let edge = self.indices(&branch.state).iter().copied().find(|&i| {
+                !self.edges[i].read.is_empty() && self.applicable(branch, &self.edges[i])
+            });
+            let Some(i) = edge else {
+                self.halted = true;
+                return vec![];
+            };
+            let edge = &self.edges[i];
+            let branch = &mut self.branches[0];
+            branch.state.clone_from(&edge.to);
+            branch.index += edge.read.len();
+            branch.last = Some(edge.id.clone());
+            if track_path {
+                branch.path.push(edge.id.clone());
+            } else {
+                branch.path.clear();
+            }
+            self.step_index += 1;
+            return vec![edge.id.clone()];
+        }
         let mut next = vec![];
         let mut seen = HashSet::new();
         let mut executed = vec![];

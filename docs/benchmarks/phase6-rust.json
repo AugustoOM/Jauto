@@ -1,0 +1,35 @@
+{
+  "fixture": {
+    "states": 500,
+    "transitions": 4000,
+    "dfa_steps": 10000
+  },
+  "render_index_with_geometry": {
+    "median_ms": 17.8754,
+    "mean_ms": 17.944795238095235,
+    "min_ms": 16.2946,
+    "p95_ms": 18.9025,
+    "samples": 21
+  },
+  "complete_svg": {
+    "median_ms": 18.996599999999997,
+    "mean_ms": 18.94321904761905,
+    "min_ms": 17.9109,
+    "p95_ms": 19.8415,
+    "samples": 21
+  },
+  "dfa_batch_summary": {
+    "median_ms": 0.2082,
+    "mean_ms": 0.21615238095238096,
+    "min_ms": 0.2029,
+    "p95_ms": 0.2354,
+    "samples": 21
+  },
+  "dfa_step_snapshots": {
+    "median_ms": 140.9034,
+    "mean_ms": 141.7346952380952,
+    "min_ms": 129.934,
+    "p95_ms": 151.48229999999998,
+    "samples": 21
+  }
+}

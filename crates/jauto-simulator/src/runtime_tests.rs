@@ -3,6 +3,32 @@ fn machine(kind: &str) -> Value {
     json!({"kind":kind,"tapes":1,"states":[{"id":"0","isInitial":true,"isFinal":false},{"id":"1","isInitial":false,"isFinal":true}],"transitions":[{"id":"t","from":"0","to":"1","read":"a","pop":"","push":"","write":"a","move":"R"}]})
 }
 #[test]
+fn long_dfa_keeps_the_complete_witness_and_terminal_step_is_stable() {
+    let m = json!({"kind":"fa","states":[{"id":"q0","isInitial":true,"isFinal":true}],"transitions":[{"id":"loop","from":"q0","to":"q0","read":"a"}]});
+    let mut runner = Runner::new(
+        RunnerKind::Dfa,
+        &m,
+        &"a".repeat(10000),
+        TmOptions::default(),
+    )
+    .unwrap();
+    for i in 1..10000 {
+        let step = runner.step();
+        assert_eq!(step["stepIndex"], i);
+        assert_eq!(step["status"], "running");
+    }
+    let step = runner.step();
+    assert_eq!(step["config"]["inputIndex"], 10000);
+    assert_eq!(step["status"], "accepted");
+    assert_eq!(
+        step["acceptingPath"].as_array().unwrap(),
+        &vec![json!("loop"); 10000]
+    );
+    let terminal = runner.step();
+    assert_eq!(terminal["stepIndex"], 10000);
+    assert_eq!(terminal["acceptingPath"], step["acceptingPath"]);
+}
+#[test]
 fn cancellation_reset_and_budget_are_distinct() {
     let mut r = Runner::new(RunnerKind::Dfa, &machine("fa"), "a", TmOptions::default()).unwrap();
     assert_eq!(r.run(0.0).unwrap()["incompleteReason"], "step-limit");
