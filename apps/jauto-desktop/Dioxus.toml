@@ -1,0 +1,8 @@
+[application]
+name = "Jauto"
+default_platform = "desktop"
+
+[bundle]
+identifier = "org.jauto.app"
+publisher = "Jauto"
+short_description = "Automata Studio"

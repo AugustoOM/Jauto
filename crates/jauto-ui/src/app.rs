@@ -41,6 +41,8 @@ pub fn App() -> Element {
         }
     });
     use_context_provider(|| Dispatcher(dispatcher));
+    #[cfg(all(feature = "desktop", not(target_arch = "wasm32")))]
+    crate::desktop::use_native_shell(ui);
     use_hook(move || match platform::load_recovery() {
         Ok(Some(d)) => ui.document.write().restore(d),
         Ok(None) => {}
@@ -218,6 +220,9 @@ pub fn request(action: Action) {
 }
 pub async fn save_current(save_as: bool) -> bool {
     let mut ui = consume_context::<EditorSignals>();
+    if *ui.busy.read() || ui.document.read().view != View::Editor {
+        return false;
+    }
     let capture = {
         let mut d = ui.document.write();
         if let Err(e) = d.flush_inspector() {
@@ -280,17 +285,24 @@ pub async fn perform(action: Action) {
                 Err(e) => ui.message.set(Some(e.to_string())),
             }
         }
-        Action::Close => {}
+        Action::Close => {
+            #[cfg(all(feature = "desktop", not(target_arch = "wasm32")))]
+            {
+                let window = dioxus_desktop::window();
+                window.set_close_behavior(dioxus_desktop::WindowCloseBehaviour::WindowCloses);
+                window.close();
+            }
+        }
     }
 }
 #[component]
 fn UnsavedDialog(action: Action) -> Element {
     let mut shell = use_context::<Shell>();
     let ui = use_context::<EditorSignals>();
-    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{if event.key()==Key::Escape {event.prevent_default();shell.pending.set(None);}},
+    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{if event.key()==Key::Escape {event.prevent_default();if !*ui.busy.read(){shell.pending.set(None);}}},
         h2 {id:"unsaved-title","Save changes before continuing?"}p {"Your current document has unsaved changes."}
         div {class:"dialog-actions",
-            Button {label:"Cancel".to_string(),onclick:move |_|shell.pending.set(None)}
+            Button {label:"Cancel".to_string(),disabled:*ui.busy.read(),onclick:move |_|shell.pending.set(None)}
             Button {label:"Discard".to_string(),disabled:*ui.busy.read(),onclick:move |_|{shell.pending.set(None);queue(action);}}
             Button {label:"Save changes".to_string(),primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(async move {if save_current(false).await {queue(action);shell.pending.set(None);}});}}
         }

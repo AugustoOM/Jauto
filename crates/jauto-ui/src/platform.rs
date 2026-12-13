@@ -5,7 +5,15 @@ fn service() -> Result<jauto_platform::web::WebPlatform> {
 }
 #[cfg(not(target_arch = "wasm32"))]
 fn service() -> Result<jauto_platform::desktop::DesktopPlatform> {
-    jauto_platform::desktop::DesktopPlatform::new()
+    if let Some(directory) = std::env::var_os("JAUTO_DATA_DIR") {
+        Ok(
+            jauto_platform::desktop::DesktopPlatform::with_recovery_directory(
+                std::path::PathBuf::from(directory),
+            ),
+        )
+    } else {
+        jauto_platform::desktop::DesktopPlatform::new()
+    }
 }
 pub fn load_recovery() -> Result<Option<RecoveryDraft>> {
     service()?.load_recovery_draft()

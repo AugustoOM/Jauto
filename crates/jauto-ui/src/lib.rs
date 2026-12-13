@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 mod app;
 mod conversion;
+#[cfg(all(feature = "desktop", not(target_arch = "wasm32")))]
+pub mod desktop;
 mod editor;
 pub mod geometry;
 pub mod platform;
