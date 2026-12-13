@@ -25,3 +25,19 @@ test('modal Escape restores focus without passing Delete to the graph',async({pa
 });
 
 
+test('resize refreshes culling when the viewport grows',async({page})=>{
+  await page.setViewportSize({width:900,height:800});await page.goto('/');const file=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open',exact:true}).click();
+  await (await file).setFiles({name:'wide.jff',mimeType:'application/xml',buffer:Buffer.from('<structure><type>fa</type><automaton><state id="0" name="left"><x>160</x><y>180</y><initial/></state><state id="1" name="right"><x>1200</x><y>180</y><final/></state></automaton></structure>')});
+  await expect(page.locator('[data-state-id="1"]')).toHaveCount(0);await page.setViewportSize({width:1800,height:800});await expect(page.locator('[data-state-id="1"]')).toHaveCount(1);
+});
+
+test('eight tape edits survive save and undo restores tape count',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:/Turing machine/}).click();await page.locator('.empty-canvas').getByRole('button',{name:'Add state',exact:true}).click();await page.getByLabel('Number of tapes').selectOption('8');
+  await page.getByText('Accessible graph editor',{exact:true}).click();await page.getByLabel('Transition source').selectOption('s0');await page.getByLabel('Transition target').selectOption('s0');await page.getByRole('button',{name:'Create transition'}).click();
+  await expect(page.locator('.inspector fieldset')).toHaveCount(8);
+  const last=page.locator('.inspector fieldset').last();await last.getByLabel('Write',{exact:true}).fill('X');
+  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Save',exact:true}).click();const xml=await readFile(await (await download).path(),'utf8');expect(xml).toContain('<tapes>8</tapes>');expect(xml).toContain('<write tape="8">X</write>');
+  await page.getByRole('button',{name:'Undo',exact:true}).click();await expect(last.getByLabel('Write',{exact:true})).toHaveValue('');
+});
+
+

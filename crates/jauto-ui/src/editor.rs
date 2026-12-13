@@ -60,6 +60,14 @@ fn Canvas() -> Element {
     let mut gesture = use_signal(|| None::<Gesture>);
     let mut size = use_signal(|| (1000.0, 500.0));
     let mut space = use_signal(|| false);
+    let resize_channel =
+        use_hook(|| std::rc::Rc::new(std::cell::RefCell::new(None::<document::Eval>)));
+    let cleanup = resize_channel.clone();
+    use_drop(move || {
+        if let Some(channel) = cleanup.borrow_mut().take() {
+            let _ = channel.send(());
+        }
+    });
     let index = use_memo(move || {
         let mut machine = ui.document.read().automaton.clone();
         if let Some(Gesture::Move { id, end, .. }) = &*gesture.read() {
@@ -133,7 +141,22 @@ fn Canvas() -> Element {
             Button {label:"Fit diagram",onclick:move |_|{let (w,h)=*size.read();viewport.set(Viewport::fit(index.read().bounds,w,h));}}
         }
         svg {id:"automaton-canvas",class:"automaton-canvas",width:"100%",height:"100%",tabindex:"0",role:"img","aria-label":"Interactive automaton. Right-click to add a state. Shift-drag connects states.",
-            onmounted:move |e|{spawn(async move{if let Ok(rect)=e.data.get_client_rect().await {size.set((rect.size.width,rect.size.height));}});},
+            onmounted:move |_|{let channel=resize_channel.clone();spawn(async move{
+                let mut observer=document::eval(r#"
+                    const canvas=document.getElementById('automaton-canvas');
+                    const resize=new ResizeObserver(entries=>{
+                        const {width,height}=entries[0].contentRect;
+                        dioxus.send([width,height]);
+                    });
+                    resize.observe(canvas);
+                    await dioxus.recv();
+                    resize.disconnect();
+                "#);
+                *channel.borrow_mut()=Some(observer);
+                while let Ok([width,height])=observer.recv::<[f64;2]>().await {
+                    size.set((width,height));
+                }
+            });},
             oncontextmenu:move |e|e.prevent_default(),
             onkeydown:move |e|{if e.key()==Key::Character(" ".into()){e.prevent_default();space.set(true);}},onkeyup:move |_|space.set(false),
             onwheel:move |e|{e.prevent_default();let delta=e.delta().strip_units().y;let (w,h)=*size.read();viewport.write().zoom_at(if delta<0.0{1.1}else{1.0/1.1},w/2.0,h/2.0);},
