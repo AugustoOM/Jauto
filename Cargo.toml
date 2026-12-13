@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/jauto-core", "crates/jauto-jff", "crates/jauto-simulator"]
+members = ["crates/jauto-core", "crates/jauto-jff", "crates/jauto-simulator", "crates/jauto-platform"]
 exclude = ["apps/desktop/src-tauri"]
 resolver = "3"
 
