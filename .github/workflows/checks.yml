@@ -40,8 +40,32 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
-        with: { components: rustfmt }
+        with: { components: 'rustfmt, clippy' }
       - uses: swatinem/rust-cache@v2
         with: { workspaces: apps/desktop/src-tauri }
       - run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check
       - run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: cargo fmt --all -- --check
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  platform-web:
+    name: Rust platform (WASM + Chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: cargo clippy -p jauto-platform --target wasm32-unknown-unknown --all-targets -- -D warnings
+      - run: pnpm test:platform-web

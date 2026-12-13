@@ -214,3 +214,49 @@ fn import_limit_uses_utf16_and_dialogs_have_explicit_results() {
         assert!(calls.borrow().contains(&"Failed".into()));
     });
 }
+
+#[test]
+fn extended_documents_use_the_same_file_boundary() {
+    pollster::block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("expression.jff");
+        let xml = "<structure><type>re</type><expression>a*b(a+b)</expression></structure>";
+        fs::write(&path, xml).unwrap();
+        let dialogs = Dialogs::default();
+        dialogs.open.borrow_mut().push_back(Some(path.clone()));
+        let service = DesktopPlatform::with_dialogs(dialogs, dir.path());
+        let opened = open_document(&service).await.unwrap().unwrap();
+        assert!(matches!(
+            opened.document,
+            jauto_jff::JffDocument::RegularExpression(_)
+        ));
+        save_document(&service, &opened.document, "expression.jff", path.to_str())
+            .await
+            .unwrap();
+        assert!(jauto_jff::parse_jff_document(&fs::read_to_string(path).unwrap()).is_ok());
+    });
+}
+
+#[test]
+fn failed_serialization_never_opens_a_picker_or_writes_a_file() {
+    pollster::block_on(async {
+        let dir = tempfile::tempdir().unwrap();
+        let dialogs = Dialogs::default();
+        let calls = dialogs.calls.clone();
+        let service = DesktopPlatform::with_dialogs(dialogs, dir.path());
+        let document = jauto_jff::JffDocument::RegularExpression(
+            jauto_jff::model::RegularExpressionDocument {
+                expression: "a\u{1}".into(),
+            },
+        );
+        assert_eq!(
+            save_document(&service, &document, "bad.jff", None)
+                .await
+                .unwrap_err()
+                .kind,
+            PlatformErrorKind::Serialize
+        );
+        assert!(calls.borrow().is_empty());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+    });
+}

@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "open": true,
+  "save": true,
+  "saveAs": true,
+  "png": true,
+  "cancelOpen": true,
+  "cancelSave": true,
+  "recoveryAfterRestart": true,
+  "confirm": true,
+  "errorDialog": true,
+  "source": "C:\\Programacion\\Jauto\\rust\\.bridge-check\\phase4-native\\source.jff",
+  "copy": "C:\\Programacion\\Jauto\\rust\\.bridge-check\\phase4-native\\phase4-copy.jff",
+  "verifiedOn": "2026-12-13",
+  "platform": "Windows x86_64",
+  "dialogs": "rfd 0.15.4",
+  "pngSha256": "5E3D382DB4DD83D59AA5742793AD6B7903409E865C83BCBC54835049F043BC15",
+  "pngArtifact": "phase4-diagram-verified.png"
+}
