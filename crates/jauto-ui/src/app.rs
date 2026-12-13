@@ -58,11 +58,15 @@ pub fn App() -> Element {
         let d = ui.document.read();
         let dirty = d.is_dirty();
         let result = if dirty {
-            platform::save_recovery(&jauto_platform::RecoveryDraft {
-                automaton: d.automaton.clone(),
-                file_name: d.file_name.clone(),
-                file_path: d.file_path.clone(),
-            })
+            // Checkpoint pending inspector edits without committing them to live history.
+            let mut checkpoint = d.clone();
+            match checkpoint.recovery() {
+                Ok(draft) => platform::save_recovery(&draft),
+                Err(error) => {
+                    ui.message.set(Some(error));
+                    return;
+                }
+            }
         } else {
             platform::clear_recovery()
         };
