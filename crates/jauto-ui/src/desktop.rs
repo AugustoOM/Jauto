@@ -1,3 +1,46 @@
+use crate::i18n::{Language, Text as T};
+
+thread_local! {
+    static MAIN_MENU: std::cell::RefCell<Option<muda::Menu>> = const {std::cell::RefCell::new(None)};
+}
+
+fn localize_menu(l: Language) {
+    MAIN_MENU.with_borrow(|menu| {
+        let Some(menu) = menu else { return };
+        for (item, title) in menu.items().iter().zip([T::File, T::Edit, T::View]) {
+            let Some(sub) = item.as_submenu() else {
+                continue;
+            };
+            sub.set_text(l.t(title));
+            for child in sub.items() {
+                let Some(action) = child.as_menuitem() else {
+                    continue;
+                };
+                let key = match action.id().as_ref() {
+                    "menu:home" => T::Home,
+                    "menu:new-fa" => T::Fa,
+                    "menu:new-pda" => T::Pda,
+                    "menu:new-tm" => T::Tm,
+                    "menu:open" => T::Open,
+                    "menu:save" => T::Save,
+                    "menu:save-as" => T::SaveAs,
+                    "menu:export-png" => T::Export,
+                    "menu:close" => T::Close,
+                    "menu:undo" => T::Undo,
+                    "menu:redo" => T::Redo,
+                    "menu:theme" => T::Theme,
+                    _ => continue,
+                };
+                let label = if action.id().as_ref().starts_with("menu:new-") {
+                    format!("{} · {}", l.t(T::New), l.t(key))
+                } else {
+                    l.t(key).to_owned()
+                };
+                action.set_text(label);
+            }
+        }
+    });
+}
 use crate::{
     Action, EditorSignals,
     app::{self, Shell},
@@ -88,10 +131,13 @@ pub fn menu() -> Result<muda::Menu, muda::Error> {
     view.append(&MenuItem::with_id("menu:theme", "Toggle theme", true, None))?;
     view.append(&PredefinedMenuItem::fullscreen(None))?;
     menu.append_items(&[&file, &edit, &view])?;
+    MAIN_MENU.set(Some(menu.clone()));
+    localize_menu(crate::platform::preferences().language.unwrap_or_default());
     Ok(menu)
 }
-pub fn use_native_shell(mut ui: EditorSignals) {
+pub fn use_native_shell(ui: EditorSignals) {
     let window = dioxus_desktop::use_window();
+    use_effect(move || localize_menu((ui.language)()));
     let init = window.clone();
     use_hook(move || init.set_close_behavior(WindowCloseBehaviour::WindowHides));
     let title_window = window.clone();
@@ -99,7 +145,9 @@ pub fn use_native_shell(mut ui: EditorSignals) {
         let d = ui.document.read();
         title_window.window.set_title(&format!(
             "{}{} — Jauto",
-            d.file_name.as_deref().unwrap_or("Untitled.jff"),
+            d.file_name
+                .as_deref()
+                .unwrap_or((ui.language)().t(T::Untitled)),
             if d.is_dirty() { " *" } else { "" }
         ));
     });
@@ -174,25 +222,8 @@ pub fn use_native_shell(mut ui: EditorSignals) {
                         }
                     });
                 }
-                "menu:export-png" => {
-                    spawn(async move {
-                        app::edit(|d| d.flush_inspector());
-                        let machine = ui.document.read().automaton.clone();
-                        match crate::geometry::diagram_png(&machine) {
-                            Ok(bytes) => {
-                                if let Err(e) = crate::platform::export(&bytes, "diagram.png").await
-                                {
-                                    ui.message.set(Some(e.to_string()));
-                                }
-                            }
-                            Err(e) => ui.message.set(Some(e)),
-                        }
-                    });
-                }
-                "menu:theme" => {
-                    let value = !*ui.light.read();
-                    ui.light.set(value);
-                }
+                "menu:export-png" => app::export_diagram(),
+                "menu:theme" => ui.toggle_theme(),
                 _ => {}
             }
         });

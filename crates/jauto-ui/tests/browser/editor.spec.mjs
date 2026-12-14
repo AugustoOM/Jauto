@@ -15,5 +15,5 @@ test('keyboard editing and IME never delete the selected graph state',async({pag
 });
 test('supports the semantic editor and actual diagram PNG export',async({page})=>{
   await page.getByText('Accessible graph editor',{exact:true}).click();await page.getByRole('button',{name:'Create state',exact:true}).click();await page.getByLabel('Final state',{exact:true}).check();await page.getByRole('button',{name:'Apply changes'}).click();await page.getByLabel('Transition source').selectOption('s0');await page.getByLabel('Transition target').selectOption('s0');await page.getByRole('button',{name:'Create transition'}).click();await expect(page.locator('.graph-edge path')).toHaveCount(1);
-  const event=page.waitForEvent('download');await page.getByRole('button',{name:'Export PNG'}).click();const png=await readFile(await (await event).path());expect(Array.from(png.subarray(0,8))).toEqual([137,80,78,71,13,10,26,10]);expect(png.length).toBeGreaterThan(1000);
+  const event=page.waitForEvent('download');await page.getByRole('button',{name:'File',exact:true}).click();await page.getByRole('button',{name:'Export PNG'}).click();const png=await readFile(await (await event).path());expect(Array.from(png.subarray(0,8))).toEqual([137,80,78,71,13,10,26,10]);expect(png.length).toBeGreaterThan(1000);
 });

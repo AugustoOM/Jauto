@@ -1,0 +1,70 @@
+/* Shared shell */
+.app-header, .preferences, .language, .document-name, .home-options {
+  display: flex; align-items: center; gap: 10px;
+}
+.app-header { min-height: 58px; padding: 8px 18px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.brand { border: none; background: transparent; padding: 0; margin-right: 8px; }
+.wordmark { display: block; width: 100%; height: auto; }
+.brand .wordmark { width: 100px; }
+.document-name { margin: auto; min-width: 0; font-weight: 550; }
+.document-name span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dirty { color: var(--danger); font-size: 10px; }
+.preferences { gap: 6px; }
+.language { position: relative; font-size: 13px; }
+.language svg { position: absolute; left: 9px; color: var(--muted); }
+.language select { width: auto; padding: 6px 4px 6px 32px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+.file-popover {
+  inset: 52px auto auto 128px; margin: 0; min-width: 220px; padding: 8px;
+  background: var(--panel); color: inherit; border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow);
+}
+.file-popover strong { display: block; font-size: 12px; color: var(--muted); padding: 6px 10px; }
+.file-popover hr { border: none; border-bottom: 1px solid var(--border); }
+.file-popover .button { display: flex; width: 100%; justify-content: flex-start; }
+.dialog-actions { flex-wrap: wrap; }
+.modal h2 { margin-top: 0; font-size: 19px; }
+.modal p { color: var(--muted); }
+.message,.warning { overflow: auto; max-height: 20dvh; flex-shrink: 0; }
+
+/* Start screen */
+.home-options { justify-content: flex-end; padding: 16px 24px; }
+.home { width: min(100% - 40px, 540px); margin: auto; padding: 12px 0 36px; }
+.home header { text-align: center; margin-bottom: 30px; }
+.home .wordmark { width: min(65%, 254px); margin: 0 auto 16px; }
+.home h1 { font-size: 16px; font-weight: 450; color: var(--muted); margin: 0; }
+.home h2 { margin: 22px 0 10px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.machine-cards { display: grid; gap: 10px; }
+.machine-card, .open-file, .resume {
+  display: flex; align-items: center; text-align: left; gap: 16px;
+  padding: 15px 18px; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 14px; transition: background .14s, border-color .14s, transform .14s;
+}
+.card-symbol { display: grid; place-items: center; border-radius: 12px; background: var(--tint); width: 46px; height: 46px; flex: none; color: var(--accent); }
+.card-symbol .icon { width: 24px; height: 24px; }
+.machine-card:nth-child(2) .card-symbol { color: var(--danger); background: color-mix(in srgb,var(--red) 12%,transparent); }
+.home strong { display: block; font-size: 16px; font-weight: 600; }
+.home small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.machine-card > .icon { margin-left: auto; color: var(--muted); }
+.home button:hover { border-color: var(--accent); background: var(--tint); }
+.home button:active { transform: scale(.99); }
+.open-file,.resume { width: 100%; color: var(--accent); font-weight: 600; }
+.open-file { justify-content: center; gap: 10px; margin-top: 20px; background: transparent; }
+.resume { background: var(--tint); }
+.home footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
+@media(max-width:720px) {
+  .app-header { padding: 6px 10px; gap: 4px; flex-wrap: wrap; }
+  .brand .wordmark { width: 72px; }
+  .document-name { order: 5; width: 100%; justify-content: center; font-size: 12px; }
+  .file-popover { left: 10px; }
+  .app-header .preferences { margin-left: auto; }
+  .app-header .primary span { display: none; }
+  .home-options { padding: 10px 12px; }
+  .machine-card { padding: 12px; gap: 10px; }
+}
+@media(max-height:760px) {
+  .home { padding: 0 0 14px; }
+  .home header, .home .wordmark { margin-bottom: 10px; }
+  .home .wordmark { width: 185px; }
+  .home h2,.home footer,.open-file { margin-top: 12px; }
+  .machine-card,.resume { padding-block: 10px; }
+}

@@ -1,3 +1,4 @@
+use crate::i18n::{Language, Text as T};
 use crate::icons::{Glyph, Icon};
 use crate::{EditorSignals, platform, state::View, use_editor_signals};
 use dioxus::prelude::*;
@@ -118,52 +119,149 @@ pub fn App() -> Element {
     });
     let d = ui.document.read();
     let editor = d.view == View::Editor;
+    let l = (ui.language)();
     let name = d
         .file_name
         .clone()
-        .unwrap_or_else(|| "Untitled.jff".to_string());
+        .unwrap_or_else(|| l.t(T::Untitled).to_string());
     let dirty = d.is_dirty();
     let light = *ui.light.read();
     rsx! {
-        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} }
+        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} {include_str!("../assets/shell.css")} }
         document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
         div {id:"app-root",tabindex:"-1",class:"app", "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
-            header {class:"app-header",
-                button {class:"brand",onclick:move |_|request(Action::Home),span {class:"brand-mark","J"} "Jauto" span {class:"brand-detail","Automata Studio"}}
-                if editor {div {class:"document-name",span {"{name}"} if dirty{span {class:"dirty",aria_label:"Unsaved changes","●"}}}}
-                nav {aria_label:"File actions",
-                    Button {label:"Open".to_string(),title:"Ctrl+O".to_string(),disabled:*ui.busy.read(),onclick:move |_|request(Action::Open)}
-                    if editor {
-                        Button {label:"Save".to_string(),primary:true,title:"Ctrl+S".to_string(),disabled:*ui.busy.read(),onclick:move |_|{spawn(async { save_current(false).await; });}}
-                        Button {label:"Save as".to_string(),disabled:*ui.busy.read(),onclick:move |_|{spawn(async { save_current(true).await; });}}
-                    }
-                    Button {label:if light{"Dark theme".to_string()}else{"Light theme".to_string()},onclick:move |_|{ui.toggle_theme();}}
-                }
-            }
-            if let Some(message)=ui.message.read().clone(){div {class:"message",role:"alert",span {"{message}"} button {aria_label:"Dismiss message",onclick:move |_|ui.message.set(None),"×"}}}
+            if editor {Header{name,dirty}}
+            if let Some(message)=ui.message.read().clone(){div {class:"message",role:"alert",span {{l.message(&message)}} button {aria_label:l.t(T::Dismiss),onclick:move |_|ui.message.set(None),"×"}}}
             if editor {Editor {}}else{Home {}}
             if let Some(action)=*pending.read(){UnsavedDialog {action}}
-            footer {class:"app-footer",span {"JFLAP 7.1 compatible"}span {"FA · PDA · Turing machines"}}
         }
     }
 }
 #[component]
-fn Home() -> Element {
+fn Logo() -> Element {
+    #[cfg(target_arch = "wasm32")]
+    let source = asset!("/assets/Logo.png");
+    #[cfg(not(target_arch = "wasm32"))]
+    let source = use_hook(|| {
+        use base64::Engine;
+        let data =
+            base64::engine::general_purpose::STANDARD.encode(include_bytes!("../assets/Logo.png"));
+        format!("data:image/png;base64,{data}")
+    });
+    rsx! {img {class:"wordmark",src:source,alt:"Jauto",width:"250",height:"65"}}
+}
+
+#[component]
+fn Preferences() -> Element {
     let ui = use_context::<EditorSignals>();
-    rsx! {main {class:"home",
-        div {class:"eyebrow","A SPACE FOR FORMAL LANGUAGES"}
-        h1 {"From an idea to" br {} em {"a working machine."}}
-        p {class:"intro","Build, explore and test your automata. Start with a model or open a JFLAP file."}
-        div {class:"machine-cards",
-            for (kind,title,subtitle,symbol) in [(AutomatonKind::Fa,"Finite automaton","DFA and NFA · epsilon transitions","→"),(AutomatonKind::Pda,"Pushdown automaton","States and a stack · context-free languages","≋"),(AutomatonKind::Turing,"Turing machine","Read, write and move · up to 8 tapes","▦")] {
-                button {class:"machine-card",onclick:move |_|request(Action::New(kind)),span {class:"card-symbol","{symbol}"} h2 {"{title}"}p {"{subtitle}"}span {class:"card-action","Create machine ↗"}}
+    let l = (ui.language)();
+    let light = (ui.light)();
+    rsx! {div{class:"preferences",
+        label{class:"language",Icon{icon:Glyph::Globe}
+            select{aria_label:l.t(T::Language),value:l.code(),onkeydown:crate::editor::input_keys,
+                onchange:move |e|ui.set_preferences(Language::from_tag(&e.value()),light),
+                option{value:"es","Español"}option{value:"en","English"}
             }
         }
-        div {class:"home-actions",Button {label:"Open JFLAP file".to_string(),onclick:move |_|request(Action::Open)}
-            if ui.document.read().can_resume(){Button {label:"Resume current document".to_string(),primary:true,onclick:move |_|{let mut ui=ui;ui.document.write().view=View::Editor;}}}
-        }
+        Button{label:l.t(if light{T::Dark}else{T::Light}),icon:if light{Glyph::Moon}else{Glyph::Sun},compact:true,onclick:move |_|ui.toggle_theme()}
     }}
 }
+
+#[component]
+fn Header(name: String, dirty: bool) -> Element {
+    let ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
+    let busy = (ui.busy)();
+    rsx! {header{class:"app-header",
+        button{class:"brand",aria_label:l.t(T::Home),onclick:move |_|request(Action::Home),Logo{}}
+        nav{aria_label:l.t(T::FileActions),
+            button{class:"button file-trigger","popovertarget":"file-actions","{l.t(T::File)}" Icon{icon:Glyph::Down}}
+            div{id:"file-actions",class:"file-popover","popover":"auto",onkeydown:crate::editor::input_keys,
+                onclick:move |_|{spawn(async {let _=document::eval("document.getElementById('file-actions')?.hidePopover()").await;});},
+                strong{"{l.t(T::New)}"}
+                for (kind,title,_,icon) in MACHINES {
+                    Button{label:l.t(title),icon,disabled:busy,onclick:move |_|request(Action::New(kind))}
+                }
+                hr{}
+                Button{label:l.t(T::Open),icon:Glyph::Folder,disabled:busy,onclick:move |_|request(Action::Open)}
+                Button{label:l.t(T::SaveAs),icon:Glyph::Save,title:"Ctrl+Shift+S",disabled:busy,onclick:move |_|{spawn(async {save_current(true).await;});}}
+                Button{label:l.t(T::Export),icon:Glyph::Export,disabled:busy,onclick:move |_|export_diagram()}
+            }
+        }
+        div{class:"document-name",title:"{name}",span{"{name}"} if dirty{span{class:"dirty",aria_label:l.t(T::Unsaved),title:l.t(T::Unsaved),"●"}}}
+        Button{label:l.t(T::Save),primary:true,icon:Glyph::Save,title:"Ctrl+S",disabled:busy,onclick:move |_|{spawn(async {save_current(false).await;});}}
+        Preferences{}
+    }}
+}
+
+pub fn export_diagram() {
+    let mut ui = consume_context::<EditorSignals>();
+    spawn(async move {
+        if let Err(error) = ui.document.write().flush_inspector() {
+            ui.message.set(Some(error));
+            return;
+        }
+        let name = ui
+            .document
+            .read()
+            .file_name
+            .clone()
+            .unwrap_or_else(|| "diagram".into());
+        let render = crate::geometry::diagram_png(&ui.document.read().automaton);
+        match render {
+            Ok(bytes) => {
+                if let Err(e) =
+                    platform::export(&bytes, &format!("{}.png", name.trim_end_matches(".jff")))
+                        .await
+                {
+                    ui.message.set(Some(e.to_string()));
+                }
+            }
+            Err(e) => ui.message.set(Some(e)),
+        }
+    });
+}
+
+const MACHINES: [(AutomatonKind, T, T, Glyph); 3] = [
+    (AutomatonKind::Fa, T::Fa, T::FaInfo, Glyph::Graph),
+    (AutomatonKind::Pda, T::Pda, T::PdaInfo, Glyph::Stack),
+    (AutomatonKind::Turing, T::Tm, T::TmInfo, Glyph::Tape),
+];
+
+#[component]
+fn Home() -> Element {
+    let mut ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
+    let doc = ui.document.read();
+    rsx! {
+        div{class:"home-options",Preferences{}}
+        main{class:"home",
+            header{Logo{} h1{"{l.t(T::Intro)}"}}
+            if doc.can_resume(){
+                button{class:"resume",onclick:move |_|ui.document.write().view=View::Editor,
+                    Icon{icon:Glyph::Arrow} span{strong{"{l.t(T::Resume)}"}
+                        small{if doc.recovered {"{l.t(T::Draft)} · "}
+                            {doc.file_name.as_deref().unwrap_or(l.t(T::Untitled))}}}
+                }
+            }
+            h2{"{l.t(T::Title)}"}
+            div{class:"machine-cards",
+                for (kind,title,description,icon) in MACHINES {
+                    button{class:"machine-card",disabled:(ui.busy)(),onclick:move |_|request(Action::New(kind)),
+                        span{class:"card-symbol",Icon{icon}}
+                        span{strong{"{l.t(title)}"}small{"{l.t(description)}"}}
+                        Icon{icon:Glyph::Arrow}
+                    }
+                }
+            }
+            button{class:"open-file",aria_label:l.t(T::Open),disabled:(ui.busy)(),onclick:move |_|request(Action::Open),
+                Icon{icon:Glyph::Folder}"{l.t(T::OpenFile)}"
+            }
+            footer{"{l.t(T::Compatible)}"}
+        }
+    }
+}
+
 #[component]
 fn Editor() -> Element {
     rsx! {crate::editor::EditorView {}}
@@ -340,12 +438,13 @@ pub async fn perform(action: Action) {
 fn UnsavedDialog(action: Action) -> Element {
     let mut shell = use_context::<Shell>();
     let ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
     rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{event.stop_propagation();if event.key()==Key::Escape {event.prevent_default();if !*ui.busy.read(){dismiss_pending(None);}}},
-        h2 {id:"unsaved-title","Save changes before continuing?"}p {"Your current document has unsaved changes."}
+        h2 {id:"unsaved-title","{l.t(T::Question)}"}p {"{l.t(T::Pending)}"}
         div {class:"dialog-actions",
-            Button {label:"Cancel".to_string(),disabled:*ui.busy.read(),onclick:move |_|dismiss_pending(None)}
-            Button {label:"Discard".to_string(),disabled:*ui.busy.read(),onclick:move |_|dismiss_pending(Some(action))}
-            Button {label:"Save changes".to_string(),primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(async move {if save_current(false).await {let _=document::eval("document.getElementById('unsaved-dialog')?.close()").await;queue(action);shell.pending.set(None);}});}}
+            Button {label:l.t(T::Cancel),disabled:*ui.busy.read(),onclick:move |_|dismiss_pending(None)}
+            Button {label:l.t(T::Discard),danger:true,disabled:*ui.busy.read(),onclick:move |_|dismiss_pending(Some(action))}
+            Button {label:l.t(T::SaveChanges),primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(async move {if save_current(false).await {let _=document::eval("document.getElementById('unsaved-dialog')?.close()").await;queue(action);shell.pending.set(None);}});}}
         }
     }}
 }
@@ -354,6 +453,14 @@ fn dismiss_pending(action: Option<Action>) {
     spawn(async move {
         let _ = document::eval("document.getElementById('unsaved-dialog')?.close()").await;
         if let Some(action) = action {
+            let mut ui = consume_context::<EditorSignals>();
+            if action == Action::Home {
+                ui.document.write().new_document(AutomatonKind::Fa);
+                ui.simulation.write().stop();
+            }
+            if action == Action::Close {
+                let _ = platform::clear_recovery();
+            }
             queue(action);
         }
         shell.pending.set(None);

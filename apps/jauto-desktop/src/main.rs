@@ -6,7 +6,7 @@ fn main() {
             dioxus::desktop::Config::new()
                 .with_window(
                     dioxus::desktop::WindowBuilder::new()
-                        .with_title("Jauto — Automata Studio")
+                        .with_title("Jauto")
                         .with_inner_size(dioxus::desktop::LogicalSize::new(1280.0, 900.0)),
                 )
                 .with_menu(jauto_ui::desktop::menu().expect("Could not create Jauto menus")),

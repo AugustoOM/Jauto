@@ -6,20 +6,20 @@ import {createHash} from 'node:crypto';
 async function create(page){await page.goto('/');await page.getByRole('button',{name:/Finite automaton/}).click();await page.locator('.empty-canvas').getByRole('button',{name:'Add state',exact:true}).click();}
 
 test('global shortcuts work from Home and immediately after creating an empty document',async({page})=>{
-  await page.goto('/');await expect(page.getByRole('heading',{name:/From an idea/})).toBeVisible();await page.keyboard.press('Control+n');await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
+  await page.goto('/');await expect(page.getByRole('heading',{name:/Design and simulate/})).toBeVisible();await page.keyboard.press('Control+n');await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
   const pending=page.waitForEvent('download');await page.keyboard.press('Control+s');const download=await pending;expect(await readFile(await download.path(),'utf8')).toContain('<type>fa</type>');
-  await page.keyboard.press('Alt+ArrowLeft');await expect(page.getByRole('heading',{name:/From an idea/})).toBeVisible();await page.keyboard.press('Control+n');await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
+  await page.keyboard.press('Alt+ArrowLeft');await expect(page.getByRole('heading',{name:/Design and simulate/})).toBeVisible();await page.keyboard.press('Control+n');await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
 });
 
 test('canceling unsaved changes restores the invoking control and shields the graph from Delete',async({page})=>{
-  await create(page);const trigger=page.getByRole('button',{name:/Jauto Automata/});await trigger.click();await expect(page.getByRole('dialog')).toBeVisible();
+  await create(page);const trigger=page.getByRole('button',{name:/Jauto home/});await trigger.click();await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Delete');await expect(page.locator('[data-state-id]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await expect(trigger).toBeFocused();
 });
 
 test('PNG includes the whole graph outside the viewport and decodes successfully',async({page},testInfo)=>{
   await page.goto('/');const picker=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open',exact:true}).click();await (await picker).setFiles(fileURLToPath(new URL('../fixtures/export.jff',import.meta.url)));
   await expect(page.getByText('2 states · 3 transitions',{exact:true})).toBeVisible();await expect(page.locator('[data-state-id]')).toHaveCount(0);
-  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export PNG'}).click();const download=await pending;await download.saveAs(testInfo.outputPath('diagram.png'));const png=await readFile(await download.path());
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'File',exact:true}).click();await page.getByRole('button',{name:'Export PNG'}).click();const download=await pending;await download.saveAs(testInfo.outputPath('diagram.png'));const png=await readFile(await download.path());
   expect(createHash('sha256').update(png).digest('hex')).toBe((await readFile(new URL('../fixtures/export.sha256',import.meta.url),'utf8')).trim());
   const dimensions=await page.evaluate(async(bytes)=>{const bitmap=await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:'image/png'}));return {width:bitmap.width,height:bitmap.height};},Array.from(png));
   expect(dimensions.width).toBeGreaterThan(2300);expect(dimensions.height).toBeGreaterThan(400);
@@ -34,9 +34,9 @@ test('recovers uncommitted inspector text after reload and clears recovery after
 });
 
 test('save changes continues the pending action and exports the inspector draft',async({page})=>{
-  await create(page);await page.getByLabel('Name',{exact:true}).fill(' last edit ');await page.getByRole('button',{name:/Jauto Automata/}).click();
+  await create(page);await page.getByLabel('Name',{exact:true}).fill(' last edit ');await page.getByRole('button',{name:/Jauto home/}).click();
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Save changes',exact:true}).click();
-  expect(await readFile(await (await download).path(),'utf8')).toContain('name=" last edit "');await expect(page.getByRole('heading',{name:/From an idea/})).toBeVisible();
+  expect(await readFile(await (await download).path(),'utf8')).toContain('name=" last edit "');await expect(page.getByRole('heading',{name:/Design and simulate/})).toBeVisible();
 });
 
 

@@ -48,6 +48,7 @@ pub struct DocumentState {
     pub view: View,
     pub automaton: Automaton,
     pub file_name: Option<String>,
+    pub recovered: bool,
     pub file_path: Option<String>,
     pub document_id: u64,
     pub revision: u64,
@@ -67,6 +68,7 @@ impl Default for DocumentState {
             view: View::Home,
             automaton: create_empty_automaton(AutomatonKind::Fa),
             file_name: None,
+            recovered: false,
             file_path: None,
             document_id: 0,
             revision: 0,
@@ -122,6 +124,7 @@ impl DocumentState {
         warnings: Vec<String>,
     ) {
         self.document_id += 1;
+        self.recovered = false;
         self.automaton = machine;
         self.file_name = name;
         self.file_path = path;
@@ -141,6 +144,7 @@ impl DocumentState {
     }
     pub fn restore(&mut self, draft: RecoveryDraft) {
         self.load(draft.automaton, draft.file_name, draft.file_path, vec![]);
+        self.recovered = true;
         self.revision = 1;
         self.next_revision = 1;
         self.view = View::Home;
@@ -157,6 +161,7 @@ impl DocumentState {
         if token.document_id != self.document_id {
             return false;
         }
+        self.recovered = false;
         self.file_name = Some(saved.name);
         self.file_path = saved.path;
         self.saved_revision = token.revision;

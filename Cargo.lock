@@ -3045,6 +3045,7 @@ dependencies = [
 name = "jauto-ui"
 version = "0.3.0"
 dependencies = [
+ "base64 0.22.1",
  "dioxus",
  "dioxus-desktop",
  "dioxus-ssr",
