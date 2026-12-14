@@ -83,5 +83,19 @@ pub fn Icon(icon: Glyph) -> Element {
         List => "M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1",
         Alert => "M12 3 2 21h20ZM12 9v5m0 3v.2",
     };
-    rsx! {svg{class:"icon",width:"18",height:"18",view_box:"0 0 24 24",fill:"none",stroke:"currentColor",stroke_width:"1.8",stroke_linecap:"round",stroke_linejoin:"round","aria-hidden":"true",path{d:path}}}
+    rsx! {
+        svg {
+            class: "icon",
+            width: "18",
+            height: "18",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.8",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            "aria-hidden": "true",
+            path { d: path }
+        }
+    }
 }

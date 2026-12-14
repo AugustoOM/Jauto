@@ -258,7 +258,22 @@ impl DocumentState {
         self.focus_nonce += 1;
         Ok(())
     }
+    pub fn state_name<'a>(&'a self, id: &'a str) -> &'a str {
+        graph::get_state_by_id(&self.automaton, id).map_or(id, |s| s.name.as_str())
+    }
+    pub fn invalid_coordinate(&self) -> Option<&'static str> {
+        let draft = self.draft.as_ref()?;
+        if !matches!(draft.selection, Selection::State(_)) {
+            return None;
+        }
+        ["x", "y"]
+            .into_iter()
+            .find(|key| draft.props[*key].as_f64().is_none())
+    }
     pub fn flush_inspector(&mut self) -> Result<(), String> {
+        if self.invalid_coordinate().is_some() {
+            return Err("State coordinates must be finite numbers".into());
+        }
         let Some(draft) = self.draft.clone() else {
             return Ok(());
         };

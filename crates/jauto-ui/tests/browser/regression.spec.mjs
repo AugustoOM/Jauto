@@ -28,8 +28,12 @@ test('PNG includes the whole graph outside the viewport and decodes successfully
 test('recovers uncommitted inspector text after reload and clears recovery after save',async({page})=>{
   await create(page);await page.getByLabel('Name',{exact:true}).fill(' pending recovery Ω ');
   await page.reload();await page.getByRole('button',{name:'Resume current document'}).click();
-  await expect(page.locator('[data-state-id="s0"] text')).toHaveText(' pending recovery Ω ');
-  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Save',exact:true}).click();await download;
+  const recovered=page.locator('[data-state-id="s0"]');
+  await expect(recovered.locator('text')).toHaveAttribute('aria-label',' pending recovery Ω ');
+  await recovered.click();
+  await expect(page.getByLabel('Name',{exact:true})).toHaveValue(' pending recovery Ω ');
+  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Save',exact:true}).click();
+  expect(await readFile(await (await download).path(),'utf8')).toContain('name=" pending recovery Ω "');
   await page.reload();await expect(page.getByRole('button',{name:'Resume current document'})).toHaveCount(0);
 });
 

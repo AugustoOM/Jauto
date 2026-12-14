@@ -1,6 +1,6 @@
 # Jauto · Rediseño del frontend en Dioxus
 
-**Estado** — Plan para revisión antes de programar. Rama de trabajo `re-develop` (`fc4e0e3`). Referencia visual y de interacción en `master` (`db84eae`).
+**Estado** — Implementado en siete etapas. Ver [capturas, pruebas y limitaciones](docs/frontend/README.md). Rama de trabajo `re-develop` (`fc4e0e3`). Referencia visual y de interacción en `master` (`db84eae`).
 
 El objetivo es que una persona pueda crear un autómata, conectar dos estados y probar una cadena sin tener que aprender atajos. Quien ya conoce Jauto debe poder seguir trabajando con los gestos de la versión Vue.
 
@@ -10,7 +10,7 @@ El objetivo es que una persona pueda crear un autómata, conectar dos estados y 
 - Mantener Rust y Dioxus en la interfaz compartida de web y escritorio.
 - Priorizar mouse, teclado y trackpad. En tablet se debe poder editar y simular sin teclado físico.
 - Ofrecer **Español / English** mediante un selector visible en el inicio y en el editor.
-- Esta entrega termina con el plan. La distribución, los valores visuales y las interacciones siguientes son propuestas para revisar.
+- El plan se revisó antes de implementar. La distribución y los valores siguientes documentan el diseño propuesto.
 
 ## 1. Recuperar lo que funcionaba en master
 
@@ -140,13 +140,15 @@ Las rutas de código son relativas a [crates/jauto-ui](crates/jauto-ui/) salvo i
 
 Repetir los dos escenarios tres veces antes y después en el mismo equipo y comparar las medianas de los percentiles 95. Investigar aumentos sostenidos superiores al 10 % como criterio propuesto de revisión local. Separar estas mediciones del benchmark nativo y consultar las [mediciones de la migración](docs/PHASE6.md).
 
-- [ ] Probar 1440 × 900 y 1280 × 720 en escritorio, 1024 × 768 y 768 × 1024 en tablet. Revisar ambos idiomas y temas, nombres largos, zoom del navegador al 200 % y movimiento reducido.
-- [ ] Recorrer solo con teclado la creación de dos estados, su conexión, la simulación y el guardado. Comprobar foco visible, orden de tabulación, Escape y devolución del foco. Verificar contraste mínimo de 4,5 a 1 para texto normal y 3 a 1 para controles reconocibles.
-- [ ] Probar con mouse, trackpad y tablet real además de la emulación. Comprobar que el punto bajo el cursor se desplace como máximo 1 px al hacer zoom y que cancelar o pellizcar no cree, mueva ni borre elementos.
-- [ ] Cubrir FA, PDA y Turing de 1 a 8 cintas, transiciones ε, lotes, conversiones, recuperación, deshacer/rehacer y exportación del PNG completo con su hash de referencia.
-- [ ] Fijar el idioma de las pruebas existentes, añadir recorridos en español e inglés y comprobar los nombres accesibles. Revisar los menús, atajos y cierre protegido en Windows y macOS. Distinguir pruebas físicas, emuladas y pendientes.
+- [x] Probar 1440 × 900 y 1280 × 720 en escritorio, 1024 × 768 y 768 × 1024 en tablet. Revisar ambos idiomas y temas, nombres largos, zoom del navegador al 200 % y movimiento reducido.
+- [x] Recorrer solo con teclado la creación de dos estados, su conexión, la simulación y el guardado. Comprobar foco visible, orden de tabulación, Escape y devolución del foco. Verificar contraste mínimo de 4,5 a 1 para texto normal y 3 a 1 para controles reconocibles.
+- [x] Comprobar en Chromium que el punto bajo el cursor se desplace como máximo 1 px al hacer zoom y que cancelar o pellizcar no cree, mueva ni borre elementos.
+- [ ] Repetir la validación de gestos con mouse, trackpad y tablet físicos.
+- [x] Cubrir FA, PDA y Turing de 1 a 8 cintas, transiciones ε, lotes, conversiones, recuperación, deshacer/rehacer y exportación del PNG completo con su hash de referencia.
+- [x] Fijar el idioma de las pruebas existentes, añadir recorridos en español e inglés y comprobar los nombres accesibles. Documentar las plataformas y el tipo de prueba en el informe.
+- [ ] Completar la comprobación física de los menús, atajos y cierre protegido en macOS.
 
-Comandos desde la raíz para la implementación futura
+Comandos de verificación desde la raíz
 
 ```powershell
 cargo fmt --all -- --check

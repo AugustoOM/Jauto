@@ -4,6 +4,8 @@ Jauto is a Rust/Dioxus studio for building and exploring finite automata, pushdo
 
 ## Features
 
+- Spanish and English interface, saved theme and language preferences, and a collapsible simulation panel.
+- Mouse, trackpad, keyboard and touch editing with pointer-centered zoom and two-tap connections.
 - Interactive SVG editor, accessible graph controls, inspector, Undo/Redo and recovery drafts.
 - DFA/NFA execution, epsilon transitions, replay, timed playback and batch testing.
 - PDA stack visualization and deterministic Turing machines with 1–8 tapes.
@@ -12,6 +14,12 @@ Jauto is a Rust/Dioxus studio for building and exploring finite automata, pushdo
 - Whole-diagram PNG export with the same Rust renderer on Web and Desktop.
 
 See the [compatibility contract](docs/COMPATIBILITY.md) for supported semantics and limits. The Rust libraries also implement extended document families; the shared editor provides FA/PDA/TM screens.
+
+## Editing a diagram
+
+Right-click empty space to create a state. Shift-drag between states to connect them, or choose **Add transition** and select the source and destination in sequence. To create a loop, select the same state twice. Press Escape to cancel. Use the wheel or Space-drag to pan, and Ctrl-wheel or pinch to zoom. The **Accessible graph editor** provides keyboard controls for states and transitions.
+
+See [screenshots and validation](docs/frontend/README.md) for the web, Windows and tablet layouts.
 
 ## Development
 

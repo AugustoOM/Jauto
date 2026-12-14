@@ -170,6 +170,12 @@ catalog! {
     ManyInitial => "Multiple initial states defined", "Hay varios estados iniciales";
     Missing => "No initial state found; set one before simulation", "Falta el estado inicial. Elegí uno antes de simular.";
     Endpoints => "Choose valid source and target states", "Elegí estados de origen y destino válidos";
+    Coordinates => "State coordinates must be finite numbers", "Completá X e Y con números válidos.";
+    NoStart => "Cannot determinize an automaton without an initial state", "Elegí un estado inicial antes de convertir a AFD.";
+    RegexStart => "FA-to-RE conversion requires exactly one initial state", "La conversión a expresión requiere un único estado inicial.";
+    Expression => "Expected an expression", "Se esperaba una expresión";
+    Closing => "Missing closing parenthesis", "Falta cerrar el paréntesis";
+    Escaped => "Missing escaped symbol", "Falta el símbolo de escape";
     Error => "Could not complete the operation", "No se pudo completar la operación";
 }
 
@@ -220,9 +226,25 @@ impl Language {
             ManyInitial,
             Missing,
             Endpoints,
+            Coordinates,
+            NoStart,
+            RegexStart,
+            Expression,
+            Closing,
+            Escaped,
         ] {
             if message == Self::En.t(key) {
                 return self.t(key).into();
+            }
+        }
+        if self == Self::Es {
+            if let Some((reason, n)) = message.rsplit_once(" at position ")
+                && n.parse::<usize>().is_ok()
+            {
+                return format!("{} en la posición {n}", self.message(reason));
+            }
+            if let Some(symbol) = message.strip_prefix("Unexpected ") {
+                return format!("Símbolo inesperado {symbol}");
             }
         }
         message.to_owned()
