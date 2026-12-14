@@ -1,6 +1,6 @@
 //! Workloads matching packages/ui/benchmarks/performance.bench.ts.
 use jauto_simulator::{Runner, RunnerKind, Status, TmOptions};
-use jauto_ui::geometry::{RenderIndex, diagram_svg};
+use jauto_ui::geometry::{RenderIndex, TopologyIndex, diagram_svg};
 use serde_json::{Value, json};
 use std::{hint::black_box, time::Instant};
 
@@ -27,6 +27,7 @@ fn main() {
     let input = "a".repeat(10000);
     let result = json!({
         "fixture":{"states":500,"transitions":4000,"dfa_steps":10000},
+        "topology_index":measure(||TopologyIndex::new(&machine)),
         "render_index_with_geometry":measure(|| {let index=RenderIndex::new(&machine);assert_eq!(index.edges.len(),4000);index}),
         "complete_svg":measure(|| diagram_svg(&machine).unwrap()),
         "dfa_batch_summary":measure(|| {let mut runner=Runner::new(RunnerKind::Dfa,&dfa,&input,TmOptions::default()).unwrap();let result=runner.run_summary(10000.0).unwrap();assert_eq!(result["accepted"],true);result}),

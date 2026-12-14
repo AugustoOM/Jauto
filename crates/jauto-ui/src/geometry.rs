@@ -89,6 +89,47 @@ pub struct RenderIndex {
     pub bounds: Bounds,
     pub notes: Vec<(String, Point)>,
 }
+/// Borrowed lookup/grouping index, separate from sampled drawing geometry.
+pub struct TopologyIndex<'a> {
+    pub states_by_id: HashMap<&'a str, &'a AutomatonState>,
+    pub transition_groups: HashMap<(&'a str, &'a str), Vec<usize>>,
+}
+impl<'a> TopologyIndex<'a> {
+    pub fn new(machine: &'a Automaton) -> Self {
+        let states_by_id = states(machine)
+            .iter()
+            .filter(|s| s.x.is_finite() && s.y.is_finite())
+            .map(|s| (s.id.as_str(), s))
+            .collect();
+        let endpoints: Box<dyn Iterator<Item = (&str, &str)> + '_> = match machine {
+            Automaton::Fa(a) => Box::new(
+                a.transitions
+                    .iter()
+                    .map(|t| (t.from.as_str(), t.to.as_str())),
+            ),
+            Automaton::Pda(a) => Box::new(
+                a.transitions
+                    .iter()
+                    .map(|t| (t.from.as_str(), t.to.as_str())),
+            ),
+            Automaton::Turing(a) => Box::new(
+                a.automaton
+                    .transitions
+                    .iter()
+                    .map(|t| (t.from.as_str(), t.to.as_str())),
+            ),
+        };
+        let mut transition_groups: HashMap<_, Vec<_>> = HashMap::new();
+        for (index, (from, to)) in endpoints.enumerate() {
+            let pair = if from <= to { (from, to) } else { (to, from) };
+            transition_groups.entry(pair).or_default().push(index);
+        }
+        Self {
+            states_by_id,
+            transition_groups,
+        }
+    }
+}
 fn value_number(v: &Value, key: &str) -> Option<f64> {
     v.get(key).and_then(Value::as_f64).filter(|n| n.is_finite())
 }
@@ -139,36 +180,20 @@ impl RenderIndex {
             .filter(|s| s.x.is_finite() && s.y.is_finite())
             .cloned()
             .collect();
-        let by_id: HashMap<_, _> = nodes.iter().map(|s| (s.id.clone(), s)).collect();
+        let topology = TopologyIndex::new(machine);
+        let by_id = &topology.states_by_id;
         let edges = transitions(machine);
-        let mut groups: HashMap<(String, String), Vec<String>> = HashMap::new();
-        let pair = |a: &str, b: &str| {
-            if a <= b {
-                (a.to_owned(), b.to_owned())
-            } else {
-                (b.to_owned(), a.to_owned())
-            }
-        };
-        for edge in &edges {
-            let (from, to) = (
-                edge["from"].as_str().unwrap_or_default(),
-                edge["to"].as_str().unwrap_or_default(),
-            );
-            groups
-                .entry(pair(from, to))
-                .or_default()
-                .push(edge["id"].as_str().unwrap_or_default().to_owned());
-        }
         let mut shapes = vec![];
-        for edge in &edges {
+        for (edge_index, edge) in edges.iter().enumerate() {
             let id = edge["id"].as_str().unwrap_or_default();
             let a = edge["from"].as_str().unwrap_or_default();
             let b = edge["to"].as_str().unwrap_or_default();
             let (Some(from), Some(to)) = (by_id.get(a), by_id.get(b)) else {
                 continue;
             };
-            let group = &groups[&pair(a, b)];
-            let index = group.iter().position(|i| i == id).unwrap_or(0);
+            let pair = if a <= b { (a, b) } else { (b, a) };
+            let group = &topology.transition_groups[&pair];
+            let index = group.iter().position(|i| *i == edge_index).unwrap_or(0);
             let start;
             let end;
             let control;
