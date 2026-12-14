@@ -44,6 +44,8 @@ Batch y preparación del diagrama mejoran las referencias iniciales de 74,13 ms 
 
 Chromium mide dos escenarios y valida preview y Undo: viewport recortado y el fixture original con los 500 estados y las 4.000 aristas montados. El segundo detectó un P95 de 35,6 ms por frame. Compartir geometría inmutable, recalcular sólo aristas incidentes y omitir el render de componentes SVG sin cambios lo redujo a 18,7 ms en la primera medición. La ejecución final, que además evita asignaciones de IDs en los lookups de selección y simulación, registró P95 de 21,1 ms (mediana 16,6 ms, máximo 21,4 ms). Los tiempos varían con la carga del equipo; CI comprueba la interacción sin imponer un umbral dependiente del hardware. [Datos finales del diagrama completo](benchmarks/phase6-fitted-browser.json).
 
+El runner Ubuntu de la matriz final registró mediana de 24,5 ms y P95 de 34,4 ms para ese mismo diagrama completo; las 23 pruebas de interacción aprobaron. El presupuesto local de frame no se garantiza en todos los hosts.
+
 ## Reproducción y corte
 
 ```powershell
