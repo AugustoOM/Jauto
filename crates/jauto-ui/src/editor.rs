@@ -123,7 +123,7 @@ fn Canvas() -> Element {
     let selection = ui.document.read().selection.clone();
     let snapshot = ui.simulation.read().snapshot().cloned();
     let mut active = std::collections::HashSet::new();
-    let mut executed = vec![];
+    let mut executed = std::collections::HashSet::new();
     if let Some(snapshot) = snapshot {
         if let Some(branches) = snapshot["configurations"].as_array() {
             for branch in branches {
@@ -139,8 +139,11 @@ fn Canvas() -> Element {
         }
         executed = snapshot["transitionIds"]
             .as_array()
-            .cloned()
-            .unwrap_or_default();
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect();
     }
     rsx! {section {class:"canvas-shell",aria_label:"Automaton diagram",
         div {class:"viewport-tools",
@@ -186,8 +189,8 @@ fn Canvas() -> Element {
             onpointercancel:move |_|gesture.set(None),
             defs {marker {id:"live-arrow",view_box:"0 0 10 10",ref_x:"9",ref_y:"5",marker_width:"7",marker_height:"7",orient:"auto-start-reverse",path {d:"M0 0L10 5L0 10Z"}}}
             g {transform:"translate({view.x} {view.y}) scale({view.zoom})",
-                for edge in edges {EdgeGlyph {key:"{edge.id}",shape:EdgeRef(edge.clone()),selected:selection==Some(Selection::Transition(edge.id.clone())),executed:executed.contains(&json!(edge.id))}}
-                for node in nodes {g {key:"{node.id}",class:if selection==Some(Selection::State(node.id.clone())){"graph-node selected"}else if active.contains(&node.id){"graph-node active"}else{"graph-node"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
+                for edge in edges {EdgeGlyph {key:"{edge.id}",shape:EdgeRef(edge.clone()),selected:matches!(&selection,Some(Selection::Transition(id)) if id==&edge.id),executed:executed.contains(edge.id.as_str())}}
+                for node in nodes {g {key:"{node.id}",class:if matches!(&selection,Some(Selection::State(id)) if id==&node.id){"graph-node selected"}else if active.contains(&node.id){"graph-node active"}else{"graph-node"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
                     if node.is_initial{path {class:"initial-arrow",d:"M -65 0 H -31",marker_end:"url(#live-arrow)"}}
                     circle {r:"28"}
                     if node.is_final{circle {class:"final-ring",r:"23"}}
