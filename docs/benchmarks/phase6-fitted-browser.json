@@ -3,6 +3,6 @@
   "transitions": 4000,
   "fixture": "original TypeScript benchmark, fitted diagram",
   "frameMedianMs": 16.59999999962747,
-  "frameP95Ms": 18.699999999254942,
-  "frameMaxMs": 20.300000000745058
+  "frameP95Ms": 21.100000000558794,
+  "frameMaxMs": 21.40000000037253
 }

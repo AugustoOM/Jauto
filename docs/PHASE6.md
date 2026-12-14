@@ -2,6 +2,8 @@
 
 Trabajo iniciado el 2026-12-13; corte aplicado el 2026-12-14 después de aprobar la [matriz de distribución](https://github.com/AugustoOM/Jauto/actions/runs/49364979380) del commit `09efb21`. Rust/Dioxus es la implementación predeterminada. El código Vue/Tauri y los puentes temporales se retiraron de Git, conservando corpus, evidencia y el tag de respaldo.
 
+Validación final de `412dd41`: [distribución Windows/macOS/Web](https://github.com/AugustoOM/Jauto/actions/runs/49375664676) y [plataforma WASM/metadata](https://github.com/AugustoOM/Jauto/actions/runs/49375664687) aprobadas. La primera ejecución conserva MSI/EXE, DMG universal y resultados Chromium como artefactos descargables.
+
 ## Entregas
 
 - Corpus JSONL y ejemplos JFLAP con ubicación permanente en los crates, independientes de `rust/` y `packages/`: [procedencia](RUST_FIXTURES.md).
@@ -16,15 +18,16 @@ El CLI 0.7.11 es un [parche oficial exclusivo del CLI](https://github.com/Dioxus
 ## Evidencia local
 
 - 76 tests Cargo aprobados, formato y Clippy con advertencias como errores.
-- 21 pruebas del editor WASM y 14 de plataforma Web aprobadas. Incluyen PNG de referencia, arrastre del grafo completo y equivalencia de previews con geometría confirmada en FA/PDA/TM.
+- 23 pruebas del editor WASM y 14 de plataforma Web aprobadas. Incluyen PNG de referencia, arrastre del grafo completo, atajos desde Home, restauración de foco al cancelar cambios y equivalencia de previews con geometría confirmada en FA/PDA/TM.
 - Imagen Docker release compilada, incluyendo ejecución del CLI oficial verificado. La revisión automática bloqueó el arranque local del contenedor con «blocked by policy»; el smoke Nginx y las 21 pruebas del editor aprobaron en un runner aislado de CI.
 - MSI y EXE Windows generados. El script extrae administrativamente el MSI a `target/installed-smoke`, arranca `jauto.exe` con recuperación aislada y comprueba que creó una ventana.
+- Los instaladores locales finales corresponden a `412dd41`, con `dirty: false` en el manifiesto; el smoke del MSI extraído aprobó después de los arreglos de foco y lookups del editor.
 - Smoke interactivo sobre la aplicación extraída del MSI: abrir JFF, guardar como, crear un estado, cancelar cierre y guardar antes de cerrar. El archivo final contiene tres estados y el proceso termina correctamente.
 - PNG del paquete instalado: 30.591 bytes, SHA-256 `382DAF57F9D2A9FC68314A1065B15D3C6CBD73C40BCA334D3A2148D4551CDC78`, idéntico al fixture Web/nativo de fase 5.
 
 Las operaciones interactivas se ejecutaron en Windows/WebView2. No se atribuyen a macOS pruebas manuales realizadas en Windows.
 
-La matriz también generó el DMG universal, verificó arm64/x86_64 y la firma ad-hoc, montó el DMG, copió la aplicación y comprobó su arranque. Ambos hosts nativos aprobaron el PNG de referencia Web. Después del corte se repitieron localmente tests Cargo, Clippy nativo/WASM, formato, metadata de versión, 14 pruebas de plataforma, 21 del editor y el build Docker con los comandos predeterminados nuevos.
+La matriz también generó el DMG universal, verificó arm64/x86_64 y la firma ad-hoc, montó el DMG, copió la aplicación y comprobó su arranque. Ambos hosts nativos aprobaron el PNG de referencia Web. Después del corte se repitieron localmente tests Cargo, Clippy nativo/WASM, formato, metadata de versión, 14 pruebas de plataforma, 23 del editor y el build Docker con los comandos predeterminados nuevos.
 
 ## Rendimiento
 
@@ -39,7 +42,7 @@ Se reprodujo `packages/ui/benchmarks/performance.bench.ts` en el mismo equipo (C
 
 Batch y preparación del diagrama mejoran las referencias iniciales de 74,13 ms y 23,82 ms. La comparación de render no mide rasterización GPU ni presupone el mismo coste para Canvas y SVG. La API incremental con snapshots JSON sigue siendo más costosa que el runner JS: no se declara paridad de velocidad de esa API. El editor por lotes usa el resumen Rust; la simulación interactiva conserva snapshots y testigos.
 
-Chromium mide dos escenarios y valida preview y Undo: viewport recortado y el fixture original con los 500 estados y las 4.000 aristas montados. El segundo detectó un P95 de 35,6 ms por frame. Compartir geometría inmutable, recalcular sólo aristas incidentes y omitir el render de componentes SVG sin cambios lo redujo a 18,7 ms (mediana 16,6 ms, máximo 20,3 ms). [Datos del diagrama completo](benchmarks/phase6-fitted-browser.json).
+Chromium mide dos escenarios y valida preview y Undo: viewport recortado y el fixture original con los 500 estados y las 4.000 aristas montados. El segundo detectó un P95 de 35,6 ms por frame. Compartir geometría inmutable, recalcular sólo aristas incidentes y omitir el render de componentes SVG sin cambios lo redujo a 18,7 ms en la primera medición. La ejecución final, que además evita asignaciones de IDs en los lookups de selección y simulación, registró P95 de 21,1 ms (mediana 16,6 ms, máximo 21,4 ms). Los tiempos varían con la carga del equipo; CI comprueba la interacción sin imponer un umbral dependiente del hardware. [Datos finales del diagrama completo](benchmarks/phase6-fitted-browser.json).
 
 ## Reproducción y corte
 

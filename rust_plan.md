@@ -245,7 +245,7 @@ El equivalente de `AutomatonCanvas.vue` + `useCanvasRenderer.ts` + `transitionGe
 **Estado 2026-12-14:** matriz Web/Windows/macOS aprobada, incluido arranque de la aplicación extraída del DMG universal. Corte aplicado: Rust/Dioxus predeterminado, fuentes heredadas retiradas de Git, corpus e informes conservados. Evidencia, límites y reproducción en [docs/PHASE6.md](docs/PHASE6.md).
 
 - [x] **Suite de pruebas Rust:** `cargo test --workspace` + `cargo clippy --workspace --all-targets -- -D warnings` + `cargo fmt --check`. *(76 pruebas locales aprobadas.)*
-- [x] **Benchmarks comparativos:** Reproducidos los casos de [performance.bench.ts](https://github.com/AugustoOM/Jauto/blob/vue-tauri-backup-0.3.0/packages/ui/benchmarks/performance.bench.ts): indexado, preparación del diagrama 500/4.000 y batch DFA 10.000 pasos. Datos, diferencias de APIs y costes de snapshots en [docs/PHASE6.md](docs/PHASE6.md). Arrastre con 4.000 aristas visibles: P95 reducido de 35,6 a 18,7 ms.
+- [x] **Benchmarks comparativos:** Reproducidos los casos de [performance.bench.ts](https://github.com/AugustoOM/Jauto/blob/vue-tauri-backup-0.3.0/packages/ui/benchmarks/performance.bench.ts): indexado, preparación del diagrama 500/4.000 y batch DFA 10.000 pasos. Datos, diferencias de APIs y costes de snapshots en [docs/PHASE6.md](docs/PHASE6.md). Arrastre con 4.000 aristas visibles: P95 inicial de 35,6 ms, 18,7 ms tras optimizar y 21,1 ms en la ejecución final.
 - [x] **Build y smoke tests de plataformas:**
   - Web: `dx build --platform web --release` (SPA estática lista para Nginx/Docker).
   - Desktop: `dx bundle --platform desktop` para Windows (`.msi`/`.exe`) y macOS (`.dmg`/universal), probando abrir/guardar `.jff`, cierre con cambios pendientes y exportación PNG.
