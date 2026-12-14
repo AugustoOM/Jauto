@@ -66,14 +66,14 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 **Meta:** Tener `rust-anything` operativo sobre `Jauto`, línea base de pruebas en verde y fronteras TS listas para grabar casos.
 
 - [x] Instalar `rust-anything` (desde `C:\Programacion\rust-anything-main\rust-anything-main` con `cargo install --path .` o binario precompilado) y ejecutar `rust-anything doctor`. *(Validado: `rust-anything 5.2.0` compilado e instalado con `rustc 1.100.1`; `doctor` confirma `cargo 1.100.1`, `node v22.22.3` compatible con `engines.node` y servidor MCP activo con 34 herramientas; integraciones externas de agentes y targets Android/WASM opcionales pendientes para fases posteriores).*
-- [x] Ejecutar `pnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm --filter @jauto/ui bench` para fijar la línea base actual. *(Ejecutado en la rama de trabajo `re-develop`, distinta de la base prevista `develop`; ver [rust/BASELINE.md](rust/BASELINE.md). Verificación final sin caché: 244 tests, typecheck y lint correctos; medias de 1,0723 ms indexado, 25,6285 ms render y 0,6295 ms DFA).*
-- [x] Ejecutar `rust-anything analyze .` sobre `packages/core`, `packages/jff` y `packages/simulator` para generar el mapa de unidades, riesgos y orden de portado. *(Inventario completo en [rust/analysis.json](rust/analysis.json): 52 archivos, 35 unidades, 25 ready, 10 caution, 0 blocked y 0 errores de parseo).*
+- [x] Ejecutar `pnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm --filter @jauto/ui bench` para fijar la línea base actual. *(Ejecutado en la rama de trabajo `re-develop`, distinta de la base prevista `develop`; ver [rust/BASELINE.md](docs/migration/BASELINE.md). Verificación final sin caché: 244 tests, typecheck y lint correctos; medias de 1,0723 ms indexado, 25,6285 ms render y 0,6295 ms DFA).*
+- [x] Ejecutar `rust-anything analyze .` sobre `packages/core`, `packages/jff` y `packages/simulator` para generar el mapa de unidades, riesgos y orden de portado. *(Inventario completo en [rust/analysis.json](docs/migration/reports/analysis.json): 52 archivos, 35 unidades, 25 ready, 10 caution, 0 blocked y 0 errores de parseo).*
 - [x] Crear adaptadores TS de fachada pura (sin mutación oculta ni callbacks) para:
   - `CommandHistory` (aplicar/deshacer/rehacer sobre un estado serializable de documento).
   - Los 4 runners de `packages/simulator` + `runTuringBlockMachine`.
 - [x] Inicializar `rust/DECISIONS.md` documentando: política de errores (`Result<T, String>` mapeando clases JS), manejo de `NaN`/coordenadas finitas y representación de `Set`/orden de claves JSON.
 
-**Resultado de fase 0 (2026-12-09):** Las seis funciones de `migration-history.ts` y `migration-runners.ts` se aceptan en puentes N-API sin exports retenidos. `scripts/verify-rust-boundaries.ps1` reproduce la grabación de 55 casos desde las suites reales y comprueba el código de salida de los tests. Las clases originales siguen requiriendo estas fachadas; `ids.ts` necesitará estado explícito en fase 1. No se han implementado ni aprobado ports Rust todavía. Evidencias, comandos, riesgos y próximo bloque en [rust/BASELINE.md](rust/BASELINE.md).
+**Resultado de fase 0 (2026-12-09):** Las seis funciones de `migration-history.ts` y `migration-runners.ts` se aceptan en puentes N-API sin exports retenidos. `scripts/verify-rust-boundaries.ps1` reproduce la grabación de 55 casos desde las suites reales y comprueba el código de salida de los tests. Las clases originales siguen requiriendo estas fachadas; `ids.ts` necesitará estado explícito en fase 1. No se han implementado ni aprobado ports Rust todavía. Evidencias, comandos, riesgos y próximo bloque en [rust/BASELINE.md](docs/migration/BASELINE.md).
 
 **Criterio de salida:** `rust-anything analyze` lista todas las unidades de `core`, `jff` y `simulator` sin bloqueos estructurales en sus interfaces públicas.
 
@@ -84,7 +84,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 **Alcance:** ~2,391 líneas en `packages/core/src/`.
 
 **Avance verificado:**
-- [x] Workspace Cargo y modelos serde FA/PDA/Turing en `crates/jauto-core`; `createEmptyAutomaton` certificado: 155/155 casos, fuzz 91/91 y `gate` aprobado. Corpus reproducido en `cargo test`; ver [rust/PHASE1.md](rust/PHASE1.md).
+- [x] Workspace Cargo y modelos serde FA/PDA/Turing en `crates/jauto-core`; `createEmptyAutomaton` certificado: 155/155 casos, fuzz 91/91 y `gate` aprobado. Corpus reproducido en `cargo test`; ver [rust/PHASE1.md](docs/migration/PHASE1.md).
 - [x] IDs con estado explícito y prevención de colisiones: 208/208 casos, fuzz 98/98 y gate aprobado; promovidos a `crates/jauto-core/src/ids.rs` con corpus permanente.
 - [x] Operaciones de grafo, alfabetos y validación: 239/239 casos, fuzz 495/495, cobertura TS 100% y gate aprobado; corpus permanente en `jauto-core`.
 - [x] Comandos e historial: 73/73 casos, fuzz 200/200 y gate aprobado; incluye índices exactos al deshacer, batches y reemplazos, con corpus permanente.
@@ -111,7 +111,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Criterio de salida:** 100% de casos grabados de `@jauto/core` coinciden en `diff` y pasan `gate`; `cargo test -p jauto-core` verde.
 
-**Resultado de fase 1 (2026-12-09):** Completada en los dominios documentados en [rust/PHASE1.md](rust/PHASE1.md): diez corpus permanentes con 2.252 casos coincidentes, gates de todos los puertos ejecutables aprobados y tipos de bloques TM verificados por serde. Validación conjunta: 36 tests Rust, clippy sin warnings, fmt correcto y 279 tests TS más tipos/lint sin caché. Cada funcionalidad se incorporó mediante un commit separado. Siguiente paso: fase 2 (`jauto-jff`); la ejecución de building blocks permanece en fase 3.
+**Resultado de fase 1 (2026-12-09):** Completada en los dominios documentados en [rust/PHASE1.md](docs/migration/PHASE1.md): diez corpus permanentes con 2.252 casos coincidentes, gates de todos los puertos ejecutables aprobados y tipos de bloques TM verificados por serde. Validación conjunta: 36 tests Rust, clippy sin warnings, fmt correcto y 279 tests TS más tipos/lint sin caché. Cada funcionalidad se incorporó mediante un commit separado. Siguiente paso: fase 2 (`jauto-jff`); la ejecución de building blocks permanece en fase 3.
 
 ---
 
@@ -120,7 +120,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 **Alcance:** ~1,665 líneas en `packages/jff/src/`.
 
 **Avance verificado:**
-- [x] Primitivas XML y errores tipados en `jauto-jff`, con sesión TS local opcional para verificación reproducible; 212 casos coincidentes y gate aprobado. Evidencia en [rust/PHASE2.md](rust/PHASE2.md).
+- [x] Primitivas XML y errores tipados en `jauto-jff`, con sesión TS local opcional para verificación reproducible; 212 casos coincidentes y gate aprobado. Evidencia en [rust/PHASE2.md](docs/migration/PHASE2.md).
 - [x] Importación/exportación FA, PDA y TM de 1–8 cintas.
 - [x] Familias extendidas y building blocks.
 - [x] Corpus oficial, gate de intercambio con 491 casos y reapertura externa de 15 exportaciones con JFLAP 7.1. JFLAP admite 1–5 cintas; el rechazo de 8 se verifica por separado y Jauto conserva 1–8. Fase 2 terminada.
@@ -153,7 +153,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - [x] Runners DFA, NFA, PDA, TM de 1–8 cintas y building blocks promovidos a `jauto-simulator`, con errores tipados y constructores sobre modelos de `jauto-core`.
 - [x] Trazas, ramas, testigos, reinicio, cancelación y límites certificados contra TS: 450 casos y gate aprobado.
 - [x] `run_batch` nativo con máquina compartida y sin serialización por paso: 495 casos y gate aprobado.
-- [x] Fuzz: 990 casos incrementales y 1.181 de batch coincidentes. Benchmark de 32 palabras de 10.000 pasos: 34,43 ms TS frente a 8,48 ms Rust (4,06×); puente `--batch` con entradas retenidas/rayon, 1,18 ms (29,15×). Evidencias y condiciones en [rust/PHASE3.md](rust/PHASE3.md).
+- [x] Fuzz: 990 casos incrementales y 1.181 de batch coincidentes. Benchmark de 32 palabras de 10.000 pasos: 34,43 ms TS frente a 8,48 ms Rust (4,06×); puente `--batch` con entradas retenidas/rayon, 1,18 ms (29,15×). Evidencias y condiciones en [rust/PHASE3.md](docs/migration/PHASE3.md).
 
 **Implementación en Rust:**
 - `dfa-runner`, `nfa-runner` (cierre-epsilon, transiciones multi-carácter con coincidencia por prefijos), `pda-runner` (pila inicial `Z`, exploración BFS deduplicada, límite explícito de configuraciones), `tm-runner` (1–8 cintas, perfiles de aceptación por estado final / parada, rechazo previo de TM no determinista o atajos no soportados) y `turing-block-runner`.
@@ -179,7 +179,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 - [x] `PlatformServices`, modelos y errores tipados; helpers JFF sobre `jauto-jff`, con diagnósticos y serialización previa a los efectos.
 - [x] Desktop con `rfd` + `std::fs`, guardado directo/Guardar como, PNG y recuperación en app-data con reemplazo de checkpoints.
 - [x] Web/WASM con selección/cancelación de archivos, descargas Blob, recuperación `localStorage` y guard de `beforeunload`.
-- [x] Nueve tests de plataforma nativa, 14 tests con WASM real en Chromium y smoke de diálogos reales de Windows aprobados. Evidencias y reproducción en [rust/PHASE4.md](rust/PHASE4.md).
+- [x] Nueve tests de plataforma nativa, 14 tests con WASM real en Chromium y smoke de diálogos reales de Windows aprobados. Evidencias y reproducción en [rust/PHASE4.md](docs/migration/PHASE4.md).
 
 - Definir un `trait PlatformServices` (o módulo condicional `#[cfg(target_arch = "wasm32")]` / `#[cfg(not(target_arch = "wasm32"))]`) con:
   - `open_jff() -> Result<Option<OpenedFile>, PlatformError>`
@@ -200,7 +200,7 @@ Antes de iniciar el código, se deben fijar las siguientes decisiones de diseño
 
 **Alcance:** ~5,887 líneas entre `packages/ui`, `apps/web` y `apps/desktop/src/renderer`.
 
-**Implementación y pruebas:** editor compartido Dioxus disponible en Web y Desktop; validación local Windows/Chromium y correcciones de recuperación, modales y resize documentadas en [rust/PHASE5.md](rust/PHASE5.md). Suite: 74 pruebas Rust, 20 del editor Web, 14 de plataforma Web y 312 heredadas TS. Benchmark 500/4.000 con recorte y paridad PNG nativo/WASM verificados. La retirada de Vue/Tauri y la distribución se mantienen en fase 6.
+**Implementación y pruebas:** editor compartido Dioxus disponible en Web y Desktop; validación local Windows/Chromium y correcciones de recuperación, modales y resize documentadas en [rust/PHASE5.md](docs/migration/PHASE5.md). Suite: 74 pruebas Rust, 20 del editor Web, 14 de plataforma Web y 312 heredadas TS. Benchmark 500/4.000 con recorte y paridad PNG nativo/WASM verificados. La retirada de Vue/Tauri y la distribución se mantienen en fase 6.
 
 > [!NOTE]
 > **`rust-anything` no aplica en esta fase.** Se realizará como reescritura directa en Dioxus (0.6+/0.7+), validada con tests unitarios/componentes y pruebas de interacción manuales y automatizadas en WebView/navegador.
@@ -242,16 +242,16 @@ El equivalente de `AutomatonCanvas.vue` + `useCanvasRenderer.ts` + `transitionGe
 
 ### Fase 6 — Validación integral, rendimiento, empaquetado y corte
 
-**Estado 2026-12-14:** implementados benchmarks, fixtures permanentes, instaladores Windows, preparación universal macOS, Docker/Nginx y matriz CI. Evidencia y pendientes en [docs/PHASE6.md](docs/PHASE6.md). El corte sigue condicionado a toda la matriz; no se retiraron Vue/Tauri ni los puentes temporales.
+**Estado 2026-12-14:** matriz Web/Windows/macOS aprobada, incluido arranque de la aplicación extraída del DMG universal. Corte aplicado: Rust/Dioxus predeterminado, fuentes heredadas retiradas de Git, corpus e informes conservados. Evidencia, límites y reproducción en [docs/PHASE6.md](docs/PHASE6.md).
 
 - [x] **Suite de pruebas Rust:** `cargo test --workspace` + `cargo clippy --workspace --all-targets -- -D warnings` + `cargo fmt --check`. *(76 pruebas locales aprobadas.)*
 - [x] **Benchmarks comparativos:** Reproducidos los casos de [performance.bench.ts](https://github.com/AugustoOM/Jauto/blob/vue-tauri-backup-0.3.0/packages/ui/benchmarks/performance.bench.ts): indexado, preparación del diagrama 500/4.000 y batch DFA 10.000 pasos. Datos, diferencias de APIs y costes de snapshots en [docs/PHASE6.md](docs/PHASE6.md). Arrastre con 4.000 aristas visibles: P95 reducido de 35,6 a 18,7 ms.
-- [ ] **Build y smoke tests de plataformas:**
+- [x] **Build y smoke tests de plataformas:**
   - Web: `dx build --platform web --release` (SPA estática lista para Nginx/Docker).
   - Desktop: `dx bundle --platform desktop` para Windows (`.msi`/`.exe`) y macOS (`.dmg`/universal), probando abrir/guardar `.jff`, cierre con cambios pendientes y exportación PNG.
-- [ ] **Corte (Cutover):**
+- [x] **Corte (Cutover):**
   - [x] Etiquetar la última versión Vue/Tauri en `git` como respaldo: `vue-tauri-backup-0.3.0` (`72378e7`).
-  - Retirar `packages/*` (TS/Vue), `apps/web`, `apps/desktop/src-tauri`, `pnpm-workspace.yaml`, `turbo.json` y el directorio temporal `rust/` de `rust-anything` una vez que `apps/jauto-web` y `apps/jauto-desktop` superen toda la matriz de compatibilidad y smoke tests.
+  - [x] Retirar fuentes de `packages/*` (TS/Vue), `apps/web`, `apps/desktop`, `pnpm-workspace.yaml`, `turbo.json` y los proyectos temporales `rust/` después de aprobar toda la matriz. Corpus permanentes en los crates e informes en `docs/migration`; caches locales retirados del control de versiones e ignorados.
 
 ---
 

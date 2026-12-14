@@ -27,12 +27,12 @@ Verified on 2026-12-09 with Java `1.8.0_513` and the same official JAR/hash. `cr
 
 JFLAP accepted all 13 reexported fixtures plus the mixed-ID and five-tape documents (15 accepted exports). The eight-tape document produced `8 invalid # of tapes. Valid # of tapes 1-5.` This is an explicit negative conformance case: Jauto supports 1–8 tapes, while this JFLAP 7.1 decoder accepts only 1–5. The driver requires both the 15 successes and this specific rejection; unexpected failures fail the check.
 
-The decoder output is versioned at [rust/jff-exchange-rs/jflap-conformance.txt](../../rust/jff-exchange-rs/jflap-conformance.txt). To reproduce from the repository root after placing the official JAR under the ignored `rust/.bridge-check/` directory (PowerShell):
+The decoder output is versioned at [rust-jflap-output.txt](rust-jflap-output.txt). To reproduce from the repository root with Java 8 after placing the official JAR under the ignored `target/jflap/` directory (PowerShell):
 
 ```powershell
-Get-FileHash rust/.bridge-check/JFLAP7.1_With_Source.jar -Algorithm SHA256
-cargo run -p jauto-jff --example export_official -- rust/.bridge-check/jflap-conformance
-java '-Djava.awt.headless=true' -cp rust/.bridge-check/JFLAP7.1_With_Source.jar jdk.nashorn.tools.Shell scripts/verify-jflap.js -- rust/.bridge-check/jflap-conformance
+Get-FileHash target/jflap/JFLAP7.1_With_Source.jar -Algorithm SHA256
+cargo run -p jauto-jff --example export_official -- target/jflap/exports
+java '-Djava.awt.headless=true' -cp target/jflap/JFLAP7.1_With_Source.jar jdk.nashorn.tools.Shell scripts/verify-jflap.js -- target/jflap/exports
 ```
 
 The JAR and generated exports are not committed. This check proves structural acceptance, not simulation equivalence or visual layout. The native corpus separately checks exact TS-compatible serialization, warnings, errors, entities, semantic whitespace and all eight Jauto tape counts.

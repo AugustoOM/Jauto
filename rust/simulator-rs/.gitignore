@@ -1,8 +1,0 @@
-target/
-test-exit-code.txt
-*.node
-pkg/
-.rust-anything/
-*.so
-*.pyd
-__pycache__/

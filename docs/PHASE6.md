@@ -1,6 +1,6 @@
 # Fase 6: validación y distribución Rust
 
-Trabajo iniciado el 2026-12-13 y retomado el 2026-12-14. El corte requiere completar la matriz de distribución y los smoke tests de todas las plataformas. Vue/Tauri se conserva hasta cumplir esa condición del plan.
+Trabajo iniciado el 2026-12-13; corte aplicado el 2026-12-14 después de aprobar la [matriz de distribución](https://github.com/AugustoOM/Jauto/actions/runs/49364979380) del commit `09efb21`. Rust/Dioxus es la implementación predeterminada. El código Vue/Tauri y los puentes temporales se retiraron de Git, conservando corpus, evidencia y el tag de respaldo.
 
 ## Entregas
 
@@ -8,7 +8,7 @@ Trabajo iniciado el 2026-12-13 y retomado el 2026-12-14. El corte requiere compl
 - Tag de respaldo `vue-tauri-backup-0.3.0` publicado, apuntando a `72378e7`, sin modificar los tags de releases existentes.
 - Benchmark nativo `pnpm bench:rust`. Se eliminó la copia cuadrática del testigo en cada paso DFA; un test de 10.000 pasos verifica el testigo completo y la estabilidad del estado terminal.
 - `pnpm bundle:rust-desktop`: MSI/EXE Windows y preparación de app universal arm64/x86_64 y DMG macOS con firma ad-hoc. Genera checksums SHA-256 y manifiesto con commit, árbol modificado y modo de firma.
-- `Dockerfile.rust`: SPA Dioxus servida con Nginx, MIME WASM, cache de assets, fallback SPA y health check. El Dockerfile heredado sigue disponible hasta el corte.
+- `Dockerfile` y `nginx.conf`: SPA Dioxus servida con MIME WASM, cache de assets, fallback SPA y health check. Docker/Compose construyen la aplicación Rust.
 - Workflow `Rust distribution validation`: tests Rust, Clippy, formato, instaladores, extracción/arranque del MSI, arquitecturas y firma macOS, y suite Chromium contra el contenedor. Publica artefactos de validación; no publica una release ni sobrescribe `v0.3.0`.
 
 El CLI 0.7.11 es un [parche oficial exclusivo del CLI](https://github.com/DioxusLabs/dioxus/releases/tag/v0.7.11); Dioxus permanece en 0.7.10. CI usa archivos oficiales con SHA-256 fijado. El builder Linux usa Trixie: el CLI oficial requiere glibc 2.39 y no funciona en Bookworm.
@@ -17,12 +17,14 @@ El CLI 0.7.11 es un [parche oficial exclusivo del CLI](https://github.com/Dioxus
 
 - 76 tests Cargo aprobados, formato y Clippy con advertencias como errores.
 - 21 pruebas del editor WASM y 14 de plataforma Web aprobadas. Incluyen PNG de referencia, arrastre del grafo completo y equivalencia de previews con geometría confirmada en FA/PDA/TM.
-- Imagen Docker release compilada, incluyendo ejecución del CLI oficial verificado. La revisión automática bloqueó el arranque local del contenedor con «blocked by policy»; el smoke Nginx y la suite contra el contenedor se verifican por separado en CI.
+- Imagen Docker release compilada, incluyendo ejecución del CLI oficial verificado. La revisión automática bloqueó el arranque local del contenedor con «blocked by policy»; el smoke Nginx y las 21 pruebas del editor aprobaron en un runner aislado de CI.
 - MSI y EXE Windows generados. El script extrae administrativamente el MSI a `target/installed-smoke`, arranca `jauto.exe` con recuperación aislada y comprueba que creó una ventana.
 - Smoke interactivo sobre la aplicación extraída del MSI: abrir JFF, guardar como, crear un estado, cancelar cierre y guardar antes de cerrar. El archivo final contiene tres estados y el proceso termina correctamente.
 - PNG del paquete instalado: 30.591 bytes, SHA-256 `382DAF57F9D2A9FC68314A1065B15D3C6CBD73C40BCA334D3A2148D4551CDC78`, idéntico al fixture Web/nativo de fase 5.
 
 Las operaciones interactivas se ejecutaron en Windows/WebView2. No se atribuyen a macOS pruebas manuales realizadas en Windows.
+
+La matriz también generó el DMG universal, verificó arm64/x86_64 y la firma ad-hoc, montó el DMG, copió la aplicación y comprobó su arranque. Ambos hosts nativos aprobaron el PNG de referencia Web. Después del corte se repitieron localmente tests Cargo, Clippy nativo/WASM, formato, metadata de versión, 14 pruebas de plataforma, 21 del editor y el build Docker con los comandos predeterminados nuevos.
 
 ## Rendimiento
 
@@ -50,9 +52,9 @@ cargo fmt --all -- --check
 pnpm bench:rust
 pnpm bundle:rust-desktop
 ./scripts/smoke-windows-bundle.ps1
-docker build -f Dockerfile.rust -t jauto-rust:validation .
+docker build -t jauto-rust:validation .
 ```
 
 El workflow usa `JAUTO_UI_URL` para ejecutar la suite contra Nginx en un runner aislado. Windows produce instaladores unsigned; macOS usa firma ad-hoc, sin notarización. Firma de distribución y publicación de releases son pasos independientes.
 
-Antes de retirar Vue/Tauri deben aprobarse builds y smoke tests de Web, Windows y macOS para el commit a distribuir. Después se actualizarán comandos predeterminados, Docker/Compose, documentación y releases, retirando carpetas heredadas y puentes temporales pero conservando pruebas y evidencia. El tag de respaldo permite recuperar la implementación anterior.
+El corte actualizó los comandos predeterminados, Docker/Compose y CI; retiró fuentes TS/Vue/Tauri, el workspace pnpm/Turbo y los proyectos N-API generados. Playwright es la única dependencia Node de desarrollo. Los informes previos están en [migration/](migration/README.md); las 14 grabaciones y los fixtures se verificaron byte a byte antes de retirar sus ubicaciones originales. Los caches locales de builds retirados permanecen ignorados. La publicación automática heredada se retiró; los artefactos Rust se validan en CI y la publicación de una nueva versión requiere revisión del [runbook](RELEASING.md).

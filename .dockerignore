@@ -26,5 +26,8 @@ Thumbs.db
 .env.local
 .env.production
 
-# Tauri
-apps/desktop/src-tauri/target/
+# Retired frontend/bridge caches in existing checkouts
+packages/
+apps/web/
+apps/desktop/
+rust/

@@ -12,7 +12,7 @@ export default defineConfig({
       'json',
       {
         outputFile: fileURLToPath(
-          new URL('../../../../rust/.bridge-check/phase4-browser-results.json', import.meta.url),
+          new URL('../../../../target/test-results/platform-web.json', import.meta.url),
         ),
       },
     ],

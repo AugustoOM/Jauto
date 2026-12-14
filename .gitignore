@@ -5,6 +5,12 @@ dist/
 *.tsbuildinfo
 /target/
 
+# Local build caches from the retired frontend and N-API migration bridges.
+/packages/
+/apps/web/
+/apps/desktop/
+/rust/
+
 # IDE
 .vscode/
 .idea/

@@ -1,28 +1,32 @@
-# Desktop release process
+# Rust distribution process
 
-The Rust/Dioxus migration has a separate, non-publishing distribution validation workflow. See [phase 6](PHASE6.md) for packaging, checksums, universal macOS support and current validation status. The legacy publication workflow below remains until the cutover gate passes; it must not publish the Rust validation artifacts as `v0.3.0`.
+The `Rust distribution validation` workflow builds and tests Windows x64 MSI/EXE, a universal Intel/Apple Silicon macOS app/DMG, and the static Web container. Successful runs upload installers, `SHA256SUMS.txt` and `manifest.json`; they do not publish or replace GitHub Releases.
 
-Jauto publishes Windows x64 and universal macOS installers from `.github/workflows/desktop-release.yml`. A release is created only after dependency audit, lint, tests, type checks, web and desktop frontend builds, native builds, installer smoke tests, and all applicable signature checks succeed.
+## Build and validate
 
-## Optional repository secrets
+```sh
+pnpm check:release-version
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all -- --check
+pnpm test:rust-ui
+pnpm test:platform-web
+pnpm bundle:desktop
+```
 
-- `WINDOWS_CERTIFICATE`: base64-encoded PFX Authenticode certificate.
-- `WINDOWS_CERTIFICATE_PASSWORD`: PFX password.
-- `APPLE_CERTIFICATE`: base64-encoded Developer ID Application PKCS#12 certificate.
-- `APPLE_CERTIFICATE_PASSWORD`: PKCS#12 and temporary keychain password.
-- `APPLE_SIGNING_IDENTITY`: full Developer ID Application identity.
-- `APPLE_ID`: Apple developer account email.
-- `APPLE_PASSWORD`: app-specific Apple ID password.
-- `APPLE_TEAM_ID`: Apple Developer team identifier.
+Desktop packaging runs on the target host. macOS packaging builds both `aarch64-apple-darwin` and `x86_64-apple-darwin`, merges Mach-O files with `lipo`, verifies both architectures, applies an ad-hoc signature and generates a DMG. Windows packaging uses Dioxus' WiX and NSIS tooling. Official CLI archives are checksum-pinned; Linux builders use a compatible glibc.
 
-If all Windows credentials are configured, the Windows installers are Authenticode-signed. If all Apple credentials are configured, the macOS application is Developer ID-signed and notarized. Without credentials, the workflow publishes unsigned Windows installers and an ad-hoc signed macOS installer. A partially configured credential set is rejected to avoid silently producing an incorrectly signed release. Secrets are read only by the release workflow and are never available to pull-request jobs.
+CI extracts and launches the MSI application on Windows. On macOS it mounts the generated DMG read-only, copies the app out, verifies its signature and both architectures, then checks that it starts. Native file-service tests, renderer reference hashes and the shared browser interaction suite cover the application boundaries. Manual Windows JFF/save/close/PNG evidence and benchmark limits are documented in [phase 6](PHASE6.md).
 
-## Publish a release
+## Signing and publication
 
-1. Update every version together. `pnpm check:release-version` verifies the root, workspace packages, Tauri configuration, and Cargo package.
-2. Update `CHANGELOG.md` and `.github/release-notes/desktop.md`.
-3. Run `pnpm install --frozen-lockfile`, `pnpm audit --prod --audit-level moderate`, `pnpm lint`, `pnpm test`, and `pnpm typecheck`.
-4. Merge the release commit into `master`, or run **Desktop release** manually.
-5. Confirm the release contains `.msi` and `.exe` installers, a `.dmg`, and `SHA256SUMS.txt`.
+Validation artifacts are unsigned on Windows and ad-hoc signed on macOS. They are not notarized. Developer ID signing/notarization and Windows Authenticode signing require the appropriate platform credentials and must be completed before advertising a signed public release. Recompute checksums after signing changes any artifact.
 
-The release tag is configured in the workflow. Signing and notarization are applied automatically when the complete platform credential set is available.
+Before publishing:
+
+1. Set the intended new version in `[workspace.package]` in `Cargo.toml` and in the private tooling `package.json`; regenerate `Cargo.lock` and check `pnpm check:release-version vX.Y.Z`.
+2. Run the distribution matrix for the exact release source commit, check installed-application smoke results, and review `manifest.json` (commit, dirty flag, architectures and signing mode).
+3. Update the changelog and release notes, apply the configured signatures/notarization, and verify the final checksums.
+4. Create a new GitHub Release/tag after approval. Do not overwrite the published `v0.3.0` or the `vue-tauri-backup-0.3.0` recovery tag.
+
+The historical Vue/Tauri publication procedure is retained in [migration/VUE_TAURI_RELEASES.md](migration/VUE_TAURI_RELEASES.md) and in the backup tag. Its automatic `master` publication workflow was retired at cutover.

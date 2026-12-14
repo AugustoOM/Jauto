@@ -1,129 +1,74 @@
-<p align="center">
-  <img src="images/Logo.png" alt="JAuto" width="400" />
-</p>
+<p align="center"><img src="images/Logo.png" alt="Jauto" width="400" /></p>
 
-<p align="center">
-  Modern, open-source replacement for JFLAP 7.1 — a tool for experimenting with formal languages and automata.
-</p>
+Jauto is a Rust/Dioxus studio for building and exploring finite automata, pushdown automata and Turing machines, with JFLAP 7.1 file compatibility.
 
-## Features (MVP)
+## Features
 
-Compatibility is under active development. See the [JFLAP 7.1 compatibility contract](docs/COMPATIBILITY.md) for current limitations and the [action plan](ACTION_PLAN.md) for progress.
+- Interactive SVG editor, accessible graph controls, inspector, Undo/Redo and recovery drafts.
+- DFA/NFA execution, epsilon transitions, replay, timed playback and batch testing.
+- PDA stack visualization and deterministic Turing machines with 1–8 tapes.
+- Regular expression conversion, determinization and DFA minimization.
+- Native file dialogs, menus and protected closing on Windows/macOS.
+- Whole-diagram PNG export with the same Rust renderer on Web and Desktop.
 
-The Rust/Dioxus editor is available in `apps/jauto-web` and `apps/jauto-desktop`. Its installers and static Web container are being validated before cutover; see [phase 6 status and commands](docs/PHASE6.md). The Vue/Tauri commands below remain available during validation.
+See the [compatibility contract](docs/COMPATIBILITY.md) for supported semantics and limits. The Rust libraries also implement extended document families; the shared editor provides FA/PDA/TM screens.
 
-- **DFA / NFA** — create, edit, and simulate finite automata
-- **PDA** — pushdown automata with stack visualization
-- **Turing Machine** — single-tape Turing machine editor and simulator
-- **JFLAP Compatibility** — import and export `.jff` files (JFLAP 7.1 format)
-- **Cross-platform** — runs in the browser and as a native desktop app (Windows, macOS)
+## Development
 
-## Tech Stack
+Use Rust 1.100.1 (workspace MSRV: 1.97). Install the pinned CLI and Web target:
 
-- TypeScript, Vue 3, Vite
-- Tauri 2 (native desktop shell for Windows and macOS)
-- pnpm workspaces + Turborepo (monorepo)
+```sh
+cargo install dioxus-cli --version 0.7.11 --locked --features disable-telemetry
+rustup target add wasm32-unknown-unknown
 
-## Getting Started
+# Web
+dx serve --web --package jauto-web
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) >= 22
-- [pnpm](https://pnpm.io/) 11.x (the repository pins 11.5.2)
-- [Rust](https://www.rust-lang.org/tools/install) with Cargo for native desktop builds
-
-### Setup
-
-```bash
-pnpm install
+# Native desktop, without requiring the CLI
+cargo run -p jauto-desktop
 ```
 
-### Development
+Node >=22 and pnpm 11.5.2 are used only for browser tests and build tooling:
 
-```bash
-# Web app
-pnpm dev:web
-
-# Desktop app
-pnpm dev:desktop
-
-# Both
-pnpm dev
-```
-
-### Build
-
-```bash
-# Web + desktop workspace builds
-pnpm build
-
-# Desktop frontend only
-pnpm --filter @jauto/desktop build:frontend
-
-# Native desktop bundle (requires Rust/Cargo)
-pnpm --filter @jauto/desktop build
-```
-
-### Test
-
-```bash
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
 pnpm test
+pnpm lint
+pnpm test:rust-ui
+pnpm test:platform-web
 ```
 
-## Desktop App
+Native builds require the operating system's WebView dependencies. Windows and macOS installers are validated in CI. Linux is used for the static Web build; a Linux desktop installer is not advertised.
 
-The desktop uses Tauri. The Vue renderer lives in
-`apps/desktop/src/renderer`, while the native shell, menu integration, file
-dialogs, and save/export commands live in `apps/desktop/src-tauri`.
+## Distribution
 
-Native desktop support currently includes:
+```sh
+# Static SPA: target/dx/jauto-web/release/web/public
+pnpm build:web
 
-- Windows and macOS builds through Tauri
-- Native open/save dialogs for `.jff` files
-- PNG export through the native save dialog
-- Native app menu actions bridged into the Vue editor
+# Windows MSI/EXE, or macOS universal app/DMG on the corresponding host
+pnpm bundle:desktop
 
-### Desktop Downloads
-
-Native Windows and macOS installers are published as GitHub Release assets from
-this repository.
-
-Version `0.3.0` is published automatically after a push or merge to `master`.
-The release can also be re-run manually from the GitHub Actions page.
-
-The `Desktop native releases` workflow builds:
-
-- Windows x64 installers on `windows-latest`
-- macOS universal installers for Intel and Apple Silicon on `macos-latest`
-
-The generated `.msi`, `.exe`, and `.dmg` files are attached to
-the `v0.3.0` GitHub Release. If the workflow is re-run, it updates the release
-notes and replaces its assets.
-
-See [the release runbook](docs/RELEASING.md) for required signing secrets,
-quality gates, checksums, and signature verification.
-
-Windows Authenticode signing and Apple Developer ID signing/notarization are
-applied when their complete credential sets are configured in GitHub Actions.
-Otherwise, the workflow publishes unsigned Windows installers and an ad-hoc
-signed macOS installer.
-
-## Project Structure
-
-```
-jauto/
-  packages/
-    core/        — Domain models, graph operations, command/history system
-    jff/         — JFLAP .jff XML parser and serializer
-    simulator/   — Step-by-step automaton execution engine
-    file-io/     — Platform-agnostic file handling abstraction
-    ui/          — Shared Vue 3 components, composables, and stores
-  apps/
-    web/         — Browser application (Vue 3 SPA)
-    desktop/     — Native desktop application (Tauri)
-      src-tauri/ — Rust native shell, menu, and file commands
+# Nginx container
+docker build -t jauto-web .
+docker compose up --build
 ```
 
-## License
+Installer outputs, SHA-256 checksums and build manifests are written under `target/distribution`. Rust installer artifacts are available from successful [distribution validation runs](https://github.com/AugustoOM/Jauto/actions/workflows/rust-distribution.yml). Published `v0.3.0` assets predate the Rust cutover. Current validation artifacts are unsigned on Windows and ad-hoc signed on macOS; see the [release runbook](docs/RELEASING.md).
 
-[MIT](LICENSE)
+## Structure
+
+| Path | Responsibility |
+| --- | --- |
+| `crates/jauto-core` | Models, graph editing, commands, validation, language algorithms |
+| `crates/jauto-jff` | JFLAP XML codecs and permanent vendor fixtures |
+| `crates/jauto-simulator` | Incremental runners, traces and batch execution |
+| `crates/jauto-platform` | Native/Web file operations, dialogs and recovery |
+| `crates/jauto-ui` | Shared Dioxus editor, SVG geometry and PNG rendering |
+| `apps/jauto-web` | WASM entry point |
+| `apps/jauto-desktop` | Native desktop entry point and installer assets |
+
+The Vue/Tauri implementation is preserved in the `vue-tauri-backup-0.3.0` tag. Migration evidence is in `docs/migration`, permanent oracle recordings are kept with the Rust tests, and [phase 6](docs/PHASE6.md) records the cutover validation and performance limits.
+
+Licensed under [MIT](LICENSE).

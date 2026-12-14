@@ -1,4 +1,4 @@
-//! Workloads matching packages/ui/benchmarks/performance.bench.ts.
+//! Workloads matching the original performance.bench.ts in vue-tauri-backup-0.3.0.
 use jauto_simulator::{Runner, RunnerKind, Status, TmOptions};
 use jauto_ui::geometry::{RenderIndex, TopologyIndex, diagram_svg};
 use serde_json::{Value, json};

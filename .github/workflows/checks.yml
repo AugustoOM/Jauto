@@ -1,56 +1,19 @@
-name: Project checks
+name: Rust quality checks
 
 on:
   pull_request:
   push:
-    branches: [main, master, develop]
+    branches: [main, master, develop, re-develop]
 
 permissions:
   contents: read
-
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --prod --audit-level moderate
-      - run: pnpm check:release-version
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm typecheck
-      - run: pnpm --filter @jauto/web build
-      - run: pnpm --filter @jauto/desktop build:frontend
-
-  native-check:
-    name: Native check (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [windows-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: 'rustfmt, clippy' }
-      - uses: swatinem/rust-cache@v2
-        with: { workspaces: apps/desktop/src-tauri }
-      - run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check
-      - run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
-      - run: cargo fmt --all -- --check
-      - run: cargo test --workspace
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-
   platform-web:
-    name: Rust platform (WASM + Chromium)
+    name: WASM platform and release metadata
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -61,14 +24,16 @@ jobs:
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy
+          components: 'rustfmt, clippy'
           targets: wasm32-unknown-unknown
       - uses: swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
+      - run: pnpm check:release-version
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy -p jauto-ui --target wasm32-unknown-unknown --all-targets --locked -- -D warnings
       - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: pnpm exec playwright install --with-deps chromium
-      - run: cargo clippy -p jauto-platform --target wasm32-unknown-unknown --all-targets -- -D warnings
       - run: pnpm test:platform-web
-      - run: cargo install dioxus-cli --version 0.7.11 --locked --features disable-telemetry
-      - run: cargo clippy -p jauto-ui --target wasm32-unknown-unknown --all-targets -- -D warnings
-      - run: pnpm test:rust-ui
+
+  # Native tests, installer builds and the full editor browser suite are run by
+  # rust-distribution.yml on Windows, macOS and Linux respectively.

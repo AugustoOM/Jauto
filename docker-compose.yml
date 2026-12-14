@@ -6,8 +6,6 @@ services:
     image: jauto-web:latest
     ports:
       - "80:80"
-    environment:
-      - NODE_ENV=production
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost/health"]
       interval: 30s

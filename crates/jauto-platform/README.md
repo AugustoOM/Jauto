@@ -1,6 +1,6 @@
 # jauto-platform
 
-File, dialog and recovery services for the Rust UI, independent of Tauri and Node. See [phase 4 evidence](../../rust/PHASE4.md).
+File, dialog and recovery services for the Rust UI, independent of Tauri and Node. See [phase 4 evidence](../../docs/migration/PHASE4.md).
 
 `PlatformServices` exposes asynchronous file pickers, JFF saving, PNG export and dialogs, plus synchronous recovery storage. A canceled picker returns `Ok(None)` (or `Ok(false)` for PNG); failures return a typed `PlatformError`. `open_automaton` preserves import warnings; `open_document` supports every `jauto-jff` document family. Save helpers serialize before invoking the picker or writing files.
 
@@ -30,4 +30,4 @@ cargo run -p jauto-platform --example native_smoke -- C:/path/to/disposable-dire
 
 Choose the generated `source.jff`, save a distinct `phase4-copy.jff` and `phase4-diagram.png`, cancel the next Open and Save As dialogs, choose Yes in the test confirmation, and close the error-dialog test. The example writes `progress.txt` and `result.json` in that directory and uses its own recovery directory. PNG rendering is supplied by the caller; phase 5 implements the diagram renderer.
 
-The existing Vue/Tauri applications remain operational. Switching their UI and lifecycle to these services is part of phase 5; the phase 4 native and WASM harnesses already run without Tauri.
+The shared Dioxus editor uses these services in Web and Desktop. Native menus and protected closing are connected by `jauto-ui`; current packaging and validation are described in [phase 6](../../docs/PHASE6.md).

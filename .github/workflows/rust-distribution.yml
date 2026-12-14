@@ -2,9 +2,10 @@ name: Rust distribution validation
 
 on:
   push:
-    branches: [re-develop, 'codex/**']
+    branches: [main, master, develop, re-develop, 'codex/**']
+    paths: ['Cargo.*', 'crates/**', 'apps/jauto-*/**', 'scripts/**', 'Dockerfile', 'nginx.conf', 'docker-compose.yml', 'package.json', 'pnpm-lock.yaml', '.github/workflows/**']
   pull_request:
-    paths: ['Cargo.*', 'crates/**', 'apps/jauto-*/**', 'scripts/**', 'Dockerfile.rust', 'nginx.rust.conf', '.github/workflows/rust-distribution.yml']
+    paths: ['Cargo.*', 'crates/**', 'apps/jauto-*/**', 'scripts/**', 'Dockerfile', 'nginx.conf', 'docker-compose.yml', 'package.json', 'pnpm-lock.yaml', '.github/workflows/**']
   workflow_dispatch:
 
 permissions:
@@ -97,7 +98,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: Dockerfile.rust
+          file: Dockerfile
           load: true
           tags: jauto-rust:validation
           cache-from: type=gha

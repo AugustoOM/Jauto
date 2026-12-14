@@ -1,22 +1,10 @@
-import { readFileSync } from 'node:fs';
-
-const expected = process.argv[2]?.replace(/^v/, '') ?? JSON.parse(readFileSync('package.json', 'utf8')).version;
-const jsonFiles = [
-  'package.json',
-  'packages/core/package.json', 'packages/file-io/package.json', 'packages/jff/package.json',
-  'packages/simulator/package.json', 'packages/ui/package.json',
-  'apps/web/package.json', 'apps/desktop/package.json', 'apps/desktop/src-tauri/tauri.conf.json',
-];
-const mismatches = [];
-for (const file of jsonFiles) {
-  const version = JSON.parse(readFileSync(file, 'utf8')).version;
-  if (version !== expected) mismatches.push(`${file}: ${version ?? 'missing'}`);
-}
-const cargo = readFileSync('apps/desktop/src-tauri/Cargo.toml', 'utf8');
-const cargoVersion = /^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
-if (cargoVersion !== expected) mismatches.push(`apps/desktop/src-tauri/Cargo.toml: ${cargoVersion ?? 'missing'}`);
-if (mismatches.length) {
-  console.error(`Expected every release version to be ${expected}:\n${mismatches.join('\n')}`);
-  process.exit(1);
-}
-console.log(`Release versions agree at ${expected}.`);
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+const tools=JSON.parse(readFileSync('package.json','utf8'));
+const metadata=JSON.parse(execFileSync('cargo',['metadata','--no-deps','--format-version','1','--locked'],{encoding:'utf8'}));
+const expected=process.argv[2]?.replace(/^v/,'')??tools.version;
+const versions=metadata.packages.filter(pkg=>metadata.workspace_members.includes(pkg.id));
+const mismatches=versions.filter(pkg=>pkg.version!==expected).map(pkg=>`${pkg.name}: ${pkg.version}`);
+if(tools.version!==expected)mismatches.push(`package.json: ${tools.version}`);
+if(mismatches.length)throw new Error(`Expected release version ${expected}:\n${mismatches.join('\n')}`);
+console.log(`Rust workspace and tooling versions agree at ${expected}.`);

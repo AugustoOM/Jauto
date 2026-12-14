@@ -1,6 +1,6 @@
 # jauto-simulator
 
-Pure Rust simulation certified against the TypeScript runners. No Node/N-API runtime dependency. See [phase 3 evidence](../../rust/PHASE3.md) for the supported domain, corpus, benchmarks and reproduction commands.
+Pure Rust simulation certified against the TypeScript runners. No Node/N-API runtime dependency. See [phase 3 evidence](../../docs/migration/PHASE3.md) for the supported domain, corpus and historical benchmarks. Current validation and commands are in [phase 6](../../docs/PHASE6.md).
 
 Typed entrypoints accept `jauto-core` finite/pushdown/Turing/block models. `create_dfa_runner`, `create_nfa_runner`, `create_pda_runner` and `create_tm_runner` return an owned incremental `Runner`. Use `step`, `run`, `current_step`, `current_config`, `status`, `cancel` and `reset`. Snapshots use the established JSON field names and preserve branch ordering and transition witnesses. UTF-16 cells that are not Unicode scalar strings use `{"$utf16": [code_unit]}`.
 
