@@ -127,9 +127,9 @@ pub fn App() -> Element {
     let dirty = d.is_dirty();
     let light = *ui.light.read();
     rsx! {
-        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} {include_str!("../assets/shell.css")} }
+        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} {include_str!("../assets/shell.css")} {include_str!("../assets/editor.css")} }
         document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
-        div {id:"app-root",tabindex:"-1",class:"app", "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
+        div {id:"app-root",tabindex:"-1",class:"app",class:if editor{"editing"}, "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
             if editor {Header{name,dirty}}
             if let Some(message)=ui.message.read().clone(){div {class:"message",role:"alert",span {{l.message(&message)}} button {aria_label:l.t(T::Dismiss),onclick:move |_|ui.message.set(None),"×"}}}
             if editor {Editor {}}else{Home {}}
@@ -280,9 +280,9 @@ fn global_keys(event: KeyboardEvent) {
     }
     let mods = event.modifiers();
     ui.held_modifier.set(if mods.contains(Modifiers::SHIFT) {
-        "Shift: connect".into()
+        "shift".into()
     } else if mods.contains(Modifiers::CONTROL) || mods.contains(Modifiers::META) {
-        "Ctrl: delete".into()
+        "ctrl".into()
     } else {
         String::new()
     });

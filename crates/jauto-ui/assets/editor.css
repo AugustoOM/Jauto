@@ -1,0 +1,68 @@
+/* Flexible workspace and tools */
+#app-root:focus { outline: none; }
+.app.editing { height: 100dvh; min-height: 480px; }
+.editor, .stage { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; }
+.editor-toolbar, .tool-group, .viewport-tools, .inspector-title, .warning {
+  display: flex; align-items: center; gap: 4px;
+}
+.warning, .inspector-title { justify-content: space-between; }
+.editor-toolbar { padding: 7px 14px; border-bottom: 1px solid var(--border); background: var(--panel); }
+.toolbar-divider { height: 24px; border-left: 1px solid var(--border); margin: 0 6px; }
+.graph-count { margin-left: auto; padding-right: 10px; color: var(--muted); font-size: 12px; }
+#toggle-inspector[aria-expanded=true] { color: var(--accent); background: var(--tint); }
+.workspace { position: relative; display: flex; flex: 1; min-height: 0; }
+.stage { overflow: auto; }
+.canvas-shell { position: relative; flex: 1 0 210px; background-image: radial-gradient(var(--grid) 1px, transparent 1.2px); overflow: hidden; }
+.automaton-canvas { position: absolute; inset: 0; display: block; touch-action: none; user-select: none; }
+.app .automaton-canvas:focus-visible { outline-offset: -3px; }
+.viewport-tools,.canvas-hint {
+  position: absolute; z-index: 2; bottom: 14px; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 11px; box-shadow: 0 3px 10px #0001; font-size: 12px; padding: 3px;
+}
+.viewport-tools { right: 14px; }
+.viewport-tools span { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.canvas-hint { left: 14px; max-width: calc(100% - 28px); }
+.canvas-hint summary { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 9px; }
+.canvas-hint[open] { z-index: 3; width: 340px; max-height: calc(100% - 28px); overflow: auto; }
+.guide { padding: 0 10px; }
+.guide p { display: flex; justify-content: space-between; color: var(--muted); }
+.empty-canvas { position: absolute; inset: 0 10px 40px; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }
+.empty-canvas h2 { font-size: 21px; margin: 0; font-weight: 600; }
+.empty-canvas p { margin: 6px 0 18px; color: var(--muted); }
+.empty-canvas button { pointer-events: auto; }
+.inspector { width: 300px; flex: none; padding: 14px 20px; border-left: 1px solid var(--border); background: var(--panel); overflow: auto; }
+.inspector-title { margin-bottom: 20px; }
+.inspector h2 { font-size: 16px; margin: 0; }
+.inspector-kind { font-size: 12px; font-weight: 650; text-transform: uppercase; }
+.inspector-actions { margin-bottom: 18px; }
+.inspector fieldset { min-width: 0; }
+.inspector :is(input,select), .simulation :is(input,textarea,select), .modal textarea { border-color: var(--muted); font-size: 14px; }
+input, textarea { font-family: "Cascadia Mono", Consolas, monospace; }
+input,select,textarea { scroll-margin-block: 46px; }
+.semantic-panel { max-height: 42%; flex: none; overflow: auto; background: var(--panel); padding: 8px 18px; }
+.semantic-panel summary { line-height: 24px; }
+.semantic-panel section { min-width: 0; overflow-wrap: anywhere; }
+.semantic-panel select { max-width: 90%; }
+.semantic-panel li button { word-break: break-word; }
+.semantic-content .button, .conversion-actions .button { border-color: var(--border); }
+.simulation { flex: none; max-height: 42%; overflow: auto; }
+@media(max-width:1120px) {
+  .editor-toolbar .button span { display: none; }
+  .editor-toolbar .button { padding: 7px; }
+}
+@media(max-width:859px) {
+  .inspector { position: absolute; inset: 0 0 0 auto; box-shadow: var(--shadow); max-width: 95%; z-index: 5; }
+  .canvas-hint:not([open]) summary span { display: none; }
+  .semantic-content { grid-template-columns: 1fr; gap: 6px; }
+}
+@media(max-width:680px) {
+  .editor-toolbar { flex-wrap: wrap; gap: 2px; padding: 5px 8px; }
+  .toolbar-divider,.graph-count { display: none; }
+  #toggle-inspector { margin-left: auto; }
+  .viewport-tools { right: 5px; bottom: 5px; }
+  .canvas-hint { left: 5px; bottom: 5px; }
+}
+@media(pointer:coarse) {
+  .editor-toolbar .button span { display: none; }
+  .semantic-panel summary { display: flex; align-items: center; }
+}

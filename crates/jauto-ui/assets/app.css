@@ -1,25 +1,9 @@
-.editor{flex:1;display:flex;flex-direction:column}
-.editor-toolbar{display:flex;align-items:center;gap:6px;padding:12px 20px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-.toolbar-divider{height:24px;border-left:1px solid var(--border);margin:0 9px}
-.graph-count{margin-left:auto;color:var(--muted);font-size:12px}
-.workspace{display:flex;flex:1;min-height:500px}
-.canvas-shell{position:relative;flex:1;background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:24px 24px;min-width:0}
-.empty-canvas{text-align:center;padding:150px 30px;color:var(--muted)}
-.empty-canvas h2{color:var(--text)}
 .message,.warning{padding:12px 25px;background:#49351c;color:#ffe3a5;font-size:13px}
 .message{display:flex;justify-content:space-between}
 .message button{background:none;border:0;color:inherit;font-size:20px}
 .modal{color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:30px;max-width:min(520px,90vw)}
 .modal::backdrop{background:#0009;backdrop-filter:blur(3px)}
 .dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:24px}
-.workspace{height:520px;min-height:420px}
-.automaton-canvas{display:block;touch-action:none;outline:none}
-.canvas-shell{overflow:hidden}
-.empty-canvas{position:absolute;inset:80px 20px;pointer-events:none;padding:80px 20px}
-.empty-canvas button{pointer-events:auto}
-.viewport-tools{position:absolute;right:16px;top:16px;display:flex;gap:6px;align-items:center;z-index:2}
-.viewport-tools span{font-size:12px;min-width:44px;text-align:center}
-.canvas-hint{position:absolute;bottom:14px;left:18px;font-size:11px;color:var(--muted);pointer-events:none}
 .graph-edge path{stroke:var(--muted);stroke-width:1.8;fill:none}
 .graph-edge text{fill:var(--text);font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 .graph-edge.selected path{stroke:var(--accent);stroke-width:3}
@@ -33,8 +17,6 @@
 #live-arrow path{fill:var(--muted)}
 .connection-preview{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4}
 .diagram-note{fill:var(--muted);font-size:14px}
-.inspector{width:280px;flex-shrink:0;overflow:auto;background:var(--panel);padding:22px;border-left:1px solid var(--border)}
-.inspector h2{font-size:16px;margin:0 0 24px}
 .inspector-kind{color:var(--accent);font-size:10px;letter-spacing:1.5px;margin-bottom:18px}
 .field{display:flex;flex-direction:column;gap:7px;font-size:12px;margin-bottom:16px}
 .field span{color:var(--muted)}
@@ -54,14 +36,6 @@ input,textarea,select{background:var(--bg);border:1px solid var(--border);border
 .semantic-content ul{padding-left:18px;max-height:200px;overflow:auto}
 .semantic-content li{margin:6px 0}
 .semantic-content li button{background:none;border:0;color:var(--accent)}
-@media(max-width:760px){.workspace{height:auto;min-height:440px;flex-wrap:wrap}
-.canvas-shell{height:440px;flex-basis:100%}
-.inspector{width:100%;max-height:350px;border-left:0;border-top:1px solid var(--border)}
-.semantic-content{grid-template-columns:1fr}
-.viewport-tools{left:12px;right:auto;top:10px}
-.canvas-hint{font-size:10px}
-}
-
 .simulation{border-top:1px solid var(--border);padding:18px 24px;background:var(--panel)}
 .simulation-heading{display:flex;align-items:center;gap:12px;margin-bottom:15px}
 .simulation-heading h2{font-size:16px;margin:0}

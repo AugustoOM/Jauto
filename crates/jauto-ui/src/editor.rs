@@ -4,6 +4,10 @@ use crate::{
     geometry::{self, Bounds, Point, RenderIndex, Viewport},
     state::{self, Selection, Tool},
 };
+use crate::{
+    i18n::Text as T,
+    icons::{Glyph, Icon},
+};
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use serde_json::{Value, json};
@@ -42,33 +46,105 @@ enum Gesture {
 #[component]
 pub fn EditorView() -> Element {
     let mut ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
     let mut inspector = use_signal(|| true);
+    let watcher = use_hook(|| std::rc::Rc::new(std::cell::RefCell::new(None::<document::Eval>)));
+    let cleanup = watcher.clone();
+    use_drop(move || {
+        if let Some(ch) = cleanup.borrow_mut().take() {
+            let _ = ch.send(());
+        }
+    });
+    use_future(move || {
+        let watcher = watcher.clone();
+        async move {
+            let mut changes = document::eval(
+                r#"
+            const mq=matchMedia('(max-width: 859px)');
+            const resize=()=>dioxus.send(!mq.matches);
+            mq.addEventListener('change',resize);
+            resize();
+            await dioxus.recv();
+            mq.removeEventListener('change',resize);
+        "#,
+            );
+            *watcher.borrow_mut() = Some(changes);
+            while let Ok(show) = changes.recv::<bool>().await {
+                inspector.set(show);
+            }
+        }
+    });
+    let d = ui.document.read();
+    rsx! {main{class:"editor",
+        Toolbar{inspector}
+        if !d.import_warnings.is_empty(){
+            div{class:"warning",role:"status",
+                div{for warning in &d.import_warnings{div{{l.message(warning)}}}}
+                Button{label:l.t(T::Dismiss),icon:Glyph::Close,compact:true,onclick:move |_|ui.document.write().import_warnings.clear()}
+            }
+        }
+        div{class:"workspace",
+            div{class:"stage",
+                Canvas{key:"canvas-{d.document_id}"}
+                SemanticPanel{key:"semantic-{d.document_id}"}
+                crate::simulation::SimulationControls{}
+            }
+            if inspector(){Inspector{inspector}}
+        }
+    }}
+}
+
+fn close_inspector(mut inspector: Signal<bool>) {
+    let _focus = document::eval("document.getElementById('toggle-inspector')?.focus()");
+    inspector.set(false);
+}
+
+#[component]
+fn Toolbar(mut inspector: Signal<bool>) -> Element {
+    let mut ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
     let d = ui.document.read();
     let count = jauto_core::graph::states(&d.automaton).len();
     let edges = state::transitions(&d.automaton).len();
-    rsx! {main {class:"editor",
-        div {class:"editor-toolbar",role:"toolbar",aria_label:"Graph tools",
-            for (tool,label) in [(Tool::Select,"Select"),(Tool::AddState,"Add state"),(Tool::AddTransition,"Add transition"),(Tool::Delete,"Delete")] {Button {label,pressed:d.tool==tool,onclick:move |_|ui.document.write().tool=tool}}
-            span {class:"toolbar-divider"}
-            Button {label:"Undo",disabled:!d.history.commands.can_undo()&&!d.pending_edits(),onclick:move |_|edit(|d|d.undo())}
-            Button {label:"Redo",disabled:!d.history.commands.can_redo(),onclick:move |_|edit(|d|d.redo())}
-            Button {label:if *inspector.read(){"Hide inspector"}else{"Show inspector"},onclick:move |_|{edit(|d|d.flush_inspector());let value=!*inspector.read();inspector.set(value);}}
-            crate::conversion::ConversionTools {}
-            span {class:"modifier-hint","{ui.held_modifier.read()}"}
-            span {class:"graph-count","{count} states · {edges} transitions"}
+    let toggle = l.t(if inspector() { T::Hide } else { T::Show });
+    let modifier = (ui.held_modifier)();
+    rsx! {div{class:"editor-toolbar",role:"toolbar",aria_label:l.t(T::Tools),
+        onkeydown:move |e|if matches!(e.key(),Key::ArrowLeft|Key::ArrowRight|Key::Home|Key::End){
+            e.prevent_default();
+            let key=match e.key(){Key::Home=>"first",Key::End=>"last",Key::ArrowLeft=>"prev",_=>"next"};
+            spawn(async move {let _=document::eval(&format!(r#"
+                const list=[...document.querySelectorAll('.editor-toolbar button:enabled')];
+                const i=list.indexOf(document.activeElement), mode='{key}';
+                list[mode==='first'?0:mode==='last'?list.length-1:(i+(mode==='prev'?-1:1)+list.length)%list.length]?.focus();
+            "#)).await;});
+        },
+        div{class:"tool-group",
+            for (tool,label,icon,shortcut) in [
+                (Tool::Select,T::Select,Glyph::Select,""),
+                (Tool::AddState,T::AddState,Glyph::State,l.t(T::RightClick)),
+                (Tool::AddTransition,T::AddLink,Glyph::Link,l.t(T::Drag)),
+                (Tool::Delete,T::Delete,Glyph::Delete,"Del")
+            ]{
+                Button{label:l.t(label),icon,pressed:d.tool==tool,danger:tool==Tool::Delete,
+                    title:format!("{}  {shortcut}",l.t(label)),onclick:move |_|ui.document.write().tool=tool}
+            }
         }
-        for warning in &d.import_warnings {div {class:"warning",role:"status","{warning}"}}
-        div {class:"workspace",
-            Canvas {}
-            if *inspector.read(){Inspector {}}
+        span{class:"toolbar-divider"}
+        Button{label:l.t(T::Undo),icon:Glyph::Undo,compact:true,disabled:!d.history.commands.can_undo()&&!d.pending_edits(),onclick:move |_|edit(|d|d.undo())}
+        Button{label:l.t(T::Redo),icon:Glyph::Redo,compact:true,disabled:!d.history.commands.can_redo(),onclick:move |_|edit(|d|d.redo())}
+        crate::conversion::ConversionTools{}
+        span{class:"graph-count",if modifier.is_empty(){{l.counts(count,edges)}}else if modifier=="shift"{{l.t(T::Drag)}}else{"Ctrl + "{l.t(T::RightClick)}" · "{l.t(T::Delete)}}}
+        button{id:"toggle-inspector",class:"button compact",aria_label:toggle,title:toggle,aria_controls:"inspector",aria_expanded:inspector().to_string(),
+            onclick:move |_|if inspector(){close_inspector(inspector)}else{inspector.set(true)},
+            Icon{icon:Glyph::Panel}
         }
-        SemanticPanel {}
-        crate::simulation::SimulationControls {}
     }}
 }
+
 #[component]
 fn Canvas() -> Element {
     let ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
     let mut viewport = use_signal(Viewport::default);
     let mut gesture = use_signal(|| None::<Gesture>);
     let mut size = use_signal(|| (1000.0, 500.0));
@@ -144,14 +220,14 @@ fn Canvas() -> Element {
             .map(str::to_owned)
             .collect();
     }
-    rsx! {section {class:"canvas-shell",aria_label:"Automaton diagram",
+    rsx! {section {class:"canvas-shell",style:format!("background-position:{}px {}px;background-size:{2}px {2}px",view.x,view.y,24.0*view.zoom),aria_label:l.t(T::Diagram),
         div {class:"viewport-tools",
-            Button {label:"Zoom out",onclick:move |_|{let (w,h)=*size.read();viewport.write().zoom_at(0.8,w/2.0,h/2.0);}}
+            Button {label:l.t(T::ZoomOut),compact:true,icon:Glyph::Minus,onclick:move |_|{let (w,h)=*size.read();viewport.write().zoom_at(0.8,w/2.0,h/2.0);}}
             span {"{(view.zoom*100.0).round()}%"}
-            Button {label:"Zoom in",onclick:move |_|{let (w,h)=*size.read();viewport.write().zoom_at(1.25,w/2.0,h/2.0);}}
-            Button {label:"Fit diagram",onclick:move |_|{let (w,h)=*size.read();viewport.set(Viewport::fit(index.read().bounds,w,h));}}
+            Button {label:l.t(T::ZoomIn),compact:true,icon:Glyph::Plus,onclick:move |_|{let (w,h)=*size.read();viewport.write().zoom_at(1.25,w/2.0,h/2.0);}}
+            Button {label:l.t(T::Fit),compact:true,icon:Glyph::Fit,onclick:move |_|{let (w,h)=*size.read();viewport.set(Viewport::fit(index.read().bounds,w,h));}}
         }
-        svg {id:"automaton-canvas",class:"automaton-canvas",width:"100%",height:"100%",tabindex:"0",role:"img","aria-label":"Interactive automaton. Right-click to add a state. Shift-drag connects states.",
+        svg {id:"automaton-canvas",class:"automaton-canvas",width:"100%",height:"100%",tabindex:"0",role:"img","aria-label":l.t(T::Canvas),
             onmounted:move |_|{let channel=resize_channel.clone();spawn(async move{
                 let mut observer=document::eval(r#"
                     const canvas=document.getElementById('automaton-canvas');
@@ -199,8 +275,13 @@ fn Canvas() -> Element {
                 if let Some(Gesture::Link{from,end})=&*gesture.read(){if let Some(s)=base.nodes.iter().find(|s|s.id==*from){path {class:"connection-preview",d:"M {s.x} {s.y} L {end.x} {end.y}"}}}
             }
         }
-        if base.nodes.is_empty(){div {class:"empty-canvas",h2 {"Your machine starts here"}p {"Create states and connect them with transitions."}Button {label:"Add state",onclick:move |_|edit(|d|{d.add_state(160.0,180.0)?;Ok(())})}}}
-        div {class:"canvas-hint","Right-click: state · Shift-drag: connect · Space-drag: pan"}
+        if base.nodes.is_empty(){div {class:"empty-canvas",h2 {{l.t(T::Empty)}}p {{l.t(T::Hint)}}Button {label:l.t(T::AddState),icon:Glyph::Plus,primary:true,onclick:move |_|edit(|d|{d.add_state(160.0,180.0)?;Ok(())})}}}
+        details{class:"canvas-hint",
+            summary{title:l.t(T::Help),aria_label:l.t(T::Help),Icon{icon:Glyph::Help}span{{l.t(T::Help)}}}
+            div{class:"guide",for (action,gesture) in [(T::AddState,T::RightClick),(T::Connect,T::Drag),(T::Pan,T::Wheel),(T::Zoom,T::Pinch)]{
+                p{strong{{l.t(action)}}span{{l.t(gesture)}}}
+            }p{{l.t(T::Touch)}}}
+        }
     }}
 }
 pub fn input_keys(e: KeyboardEvent) {
@@ -226,10 +307,12 @@ pub fn Field(
     rsx! {
         label {class:"field",r#for:"{id}",
             span {"{label}"}
-            input {id,r#type:if numeric{"number"}else{"text"},step:"any",value,onkeydown:input_keys,
+            if id.ends_with("-move"){
+                select{id:"{id}",value,onkeydown:input_keys,onchange:move |e|oninput.call(e.value()),for code in ["L","R","S"] {option{value:code,"{code}"}}}
+            }else{input {id:"{id}",r#type:if numeric{"number"}else{"text"},step:"any",value,onkeydown:input_keys,
                 oninput:move |e|oninput.call(e.value()),
                 onmounted:move |_|{if focus{let id=serde_json::to_string(&focus_id).unwrap_or_default();spawn(async move {let _=document::eval(&format!("const e=document.getElementById({id});e?.focus();e?.select();")).await;});}}
-            }
+            }}
         }
     }
 }
@@ -240,58 +323,60 @@ fn draft_value(ui: EditorSignals, key: &str, value: Value) {
     }
 }
 #[component]
-fn Inspector() -> Element {
+fn Inspector(inspector: Signal<bool>) -> Element {
+    let l = (use_context::<EditorSignals>().language)();
     let mut ui = use_context::<EditorSignals>();
     let d = ui.document.read();
     let draft = d.draft.clone();
-    rsx! {aside {class:"inspector",aria_label:"Inspector",onkeydown:input_keys,
-        h2 {"Inspector"}
+    rsx! {aside {id:"inspector",class:"inspector",aria_label:l.t(T::Inspector),onkeydown:move |e|{if e.key()==Key::Escape{close_inspector(inspector);}input_keys(e);},
+        div{class:"inspector-title",h2 {{l.t(T::Inspector)}} Button{label:l.t(T::Close),icon:Glyph::Close,compact:true,onclick:move |_|close_inspector(inspector)}}
         if let Some(draft)=draft {
-            div {class:"inspector-kind",match &draft.selection{Selection::State(_)=>"STATE",Selection::Transition(_)=>"TRANSITION"}}
+            div {class:"inspector-kind",match &draft.selection{Selection::State(_)=>l.t(T::State),Selection::Transition(_)=>l.t(T::Link)}}
             match &draft.selection {
                 Selection::State(_)=>rsx!{
-                    Field {key:"name-{d.focus_nonce}",id:"state-name",label:"Name",value:draft.props["name"].as_str().unwrap_or_default().to_owned(),focus:true,oninput:move |v|draft_value(ui,"name",json!(v))}
+                    Field {key:"name-{d.focus_nonce}",id:"state-name",label:l.t(T::Name),value:draft.props["name"].as_str().unwrap_or_default().to_owned(),focus:true,oninput:move |v|draft_value(ui,"name",json!(v))}
                     div {class:"coordinate-fields",for (key,label) in [("x","X"),("y","Y")] {Field {id:format!("state-{key}"),label,value:draft.props[key].to_string(),numeric:true,oninput:move |v:String|{if let Ok(value)=v.parse::<f64>() && value.is_finite(){draft_value(ui,key,json!(value));}}}}}
-                    for (key,label) in [("isInitial","Initial state"),("isFinal","Final state")] {label {class:"check-field",input {r#type:"checkbox",checked:draft.props[key]==true,onchange:move |e|draft_value(ui,key,json!(e.checked()))}"{label}"}}
+                    for (key,label) in [("isInitial",l.t(T::Initial)),("isFinal",l.t(T::Final))] {label {class:"check-field",input {r#type:"checkbox",checked:draft.props[key]==true,onchange:move |e|draft_value(ui,key,json!(e.checked()))}"{label}"}}
                 },
                 Selection::Transition(_)=>rsx!{
                     p {class:"transition-endpoints",{format!("{} → {}",draft.props["from"].as_str().unwrap_or_default(),draft.props["to"].as_str().unwrap_or_default())}}
                     if let Some(actions)=draft.props["tapeActions"].as_array(){
-                        for (index,action) in actions.iter().enumerate(){fieldset {legend {"Tape {index+1}"}for (key,label) in [("read","Read"),("write","Write"),("move","Move (L/R/S)")] {
+                        for (index,action) in actions.iter().enumerate(){fieldset {legend {"{l.t(T::Tape)} {index+1}"}for (key,label) in [("read",l.t(T::Read)),("write",l.t(T::Write)),("move",l.t(T::Move))] {
                             Field {key:"tape-{index}-{key}-{d.focus_nonce}",id:format!("tape-{index}-{key}"),label,value:action[key].as_str().unwrap_or_default().to_owned(),focus:index==0&&key=="read",oninput:move |v:String|{if key=="move"&&!matches!(v.as_str(),"L"|"R"|"S"){return}let mut doc=ui.document.write();if let Some(draft)=&mut doc.draft{draft.props["tapeActions"][index][key]=json!(v);if index==0{draft.props[key]=draft.props["tapeActions"][0][key].clone();}}}}
                         }}}
                     }else{
-                        for (key,label) in [("read","Read"),("pop","Pop"),("push","Push"),("write","Write"),("move","Move (L/R/S)")].into_iter().filter(|(key,_)|draft.props.get(*key).is_some()) {
+                        for (key,label) in [("read",l.t(T::Read)),("pop",l.t(T::Pop)),("push",l.t(T::Push)),("write",l.t(T::Write)),("move",l.t(T::Move))].into_iter().filter(|(key,_)|draft.props.get(*key).is_some()) {
                             Field {key:"field-{key}-{d.focus_nonce}",id:format!("transition-{key}"),label,value:draft.props[key].as_str().unwrap_or_default().to_owned(),focus:key=="read",oninput:move |v:String|{if key!="move"||matches!(v.as_str(),"L"|"R"|"S"){draft_value(ui,key,json!(v));}}}
                         }
                     }
-                    p {class:"field-hint","Empty read means ε; an empty Turing symbol means blank."}
+                    p {class:"field-hint",{l.t(T::Blank)}}
                 },
             }
-            div {class:"inspector-actions",Button {label:"Apply changes",primary:true,disabled:!d.pending_edits(),onclick:move |_|edit(|d|d.flush_inspector())}Button {label:"Delete selected",onclick:move |_|edit(|d|d.delete_selection())}}
-        }else{p {class:"muted","Select a state or a transition to edit it."}}
-        if let jauto_core::Automaton::Turing(machine)=&d.automaton{label {class:"field",span {"Number of tapes"}select {aria_label:"Number of tapes",value:"{machine.tapes}",onchange:move |e|{if let Ok(count)=e.value().parse::<usize>(){edit(|d|d.set_tapes(count));}},for n in 1..=8{option {value:"{n}","{n}"}}}}}
+            div {class:"inspector-actions",Button {label:l.t(T::Apply),icon:Glyph::Check,primary:true,disabled:!d.pending_edits(),onclick:move |_|edit(|d|d.flush_inspector())}Button {label:l.t(T::Remove),icon:Glyph::Delete,danger:true,onclick:move |_|edit(|d|d.delete_selection())}}
+        }else{p {class:"muted",{l.t(T::SelectHint)}}}
+        if let jauto_core::Automaton::Turing(machine)=&d.automaton{label {class:"field",span {{l.t(T::TapeCount)}}select {aria_label:l.t(T::TapeCount),value:"{machine.tapes}",onchange:move |e|{if let Ok(count)=e.value().parse::<usize>(){edit(|d|d.set_tapes(count));}},for n in 1..=8{option {value:"{n}","{n}"}}}}}
     }}
 }
 #[component]
 fn SemanticPanel() -> Element {
     let ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
     let mut source = use_signal(String::new);
     let mut target = use_signal(String::new);
     let d = ui.document.read();
     let nodes = jauto_core::graph::states(&d.automaton);
-    rsx! {details {class:"semantic-panel",onkeydown:input_keys,summary {"Accessible graph editor"}
+    rsx! {details {class:"semantic-panel",onkeydown:input_keys,summary {{l.t(T::Accessible)}}
         div {class:"semantic-content",
-            section {aria_label:"States",h3 {"States"}Button {label:"Create state",onclick:move |_|edit(|d|{let count=jauto_core::graph::states(&d.automaton).len();d.add_state(160.0+(count%5) as f64*140.0,180.0+(count/5) as f64*130.0)?;Ok(())})}
-                ul {for node in nodes {li {button {onclick:{let id=node.id.clone();move |_|edit(|d|d.select(Some(Selection::State(id.clone()))))},"{node.name}"}span {class:"muted",{format!("{}{}",if node.is_initial{" initial"}else{""},if node.is_final{" final"}else{""})}}}}}
+            section {aria_label:l.t(T::States),h3 {{l.t(T::States)}}Button {label:l.t(T::CreateState),onclick:move |_|edit(|d|{let count=jauto_core::graph::states(&d.automaton).len();d.add_state(160.0+(count%5) as f64*140.0,180.0+(count/5) as f64*130.0)?;Ok(())})}
+                ul {for node in nodes {li {button {onclick:{let id=node.id.clone();move |_|edit(|d|d.select(Some(Selection::State(id.clone()))))},"{node.name}"}span {class:"muted",{format!(" {} {}",if node.is_initial{l.t(T::Initial)}else{""},if node.is_final{l.t(T::Final)}else{""})}}}}}
             }
-            section {aria_label:"Transitions",h3 {"Transitions"}
-                label {span {"From"}select {aria_label:"Transition source",value:source(),onchange:move |e|source.set(e.value()),option {value:"","Choose state"}for n in nodes{option {value:"{n.id}","{n.name}"}}}}
-                label {span {"To"}select {aria_label:"Transition target",value:target(),onchange:move |e|target.set(e.value()),option {value:"","Choose state"}for n in nodes{option {value:"{n.id}","{n.name}"}}}}
-                Button {label:"Create transition",disabled:source.read().is_empty()||target.read().is_empty(),onclick:move |_|{let from=source();let to=target();edit(|d|{d.add_transition(&from,&to)?;Ok(())});}}
+            section {aria_label:l.t(T::Links),h3 {{l.t(T::Links)}}
+                label {span {{l.t(T::From)}}select {aria_label:l.t(T::Source),value:source(),onchange:move |e|source.set(e.value()),option {value:"",{l.t(T::Choose)}}for n in nodes{option {value:"{n.id}","{n.name}"}}}}
+                label {span {{l.t(T::To)}}select {aria_label:l.t(T::Target),value:target(),onchange:move |e|target.set(e.value()),option {value:"",{l.t(T::Choose)}}for n in nodes{option {value:"{n.id}","{n.name}"}}}}
+                Button {label:l.t(T::CreateLink),disabled:source.read().is_empty()||target.read().is_empty(),onclick:move |_|{let from=source();let to=target();edit(|d|{d.add_transition(&from,&to)?;Ok(())});}}
                 ul {for t in state::transitions(&d.automaton){li {button {onclick:{let id=t["id"].as_str().unwrap_or_default().to_owned();move |_|edit(|d|d.select(Some(Selection::Transition(id.clone()))))},{format!("{} → {}: {}",t["from"].as_str().unwrap_or_default(),t["to"].as_str().unwrap_or_default(),geometry::edge_label(&t))}}}}}
             }
         }
-        p {role:"status",aria_live:"polite","{nodes.len()} states, {state::transitions(&d.automaton).len()} transitions"}
+        p {role:"status",aria_live:"polite",{l.counts(nodes.len(),state::transitions(&d.automaton).len()).replace(" · ",", ")}}
     }}
 }
