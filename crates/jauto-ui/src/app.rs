@@ -127,7 +127,7 @@ pub fn App() -> Element {
     let dirty = d.is_dirty();
     let light = *ui.light.read();
     rsx! {
-        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} {include_str!("../assets/shell.css")} {include_str!("../assets/editor.css")} }
+        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} {include_str!("../assets/shell.css")} {include_str!("../assets/editor.css")} {include_str!("../assets/simulation.css")} }
         document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
         div {id:"app-root",tabindex:"-1",class:"app",class:if editor{"editing"}, "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
             if editor {Header{name,dirty}}

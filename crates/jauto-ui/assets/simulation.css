@@ -1,0 +1,73 @@
+.configurations{display:flex;gap:12px;overflow:auto;margin-top:18px;max-height:300px}
+.configuration{padding:12px 16px;border:1px solid var(--border);border-radius:7px;font-size:12px;min-width:180px;flex-shrink:0}
+.configuration strong{color:var(--accent);display:block}
+.remaining-input{display:block;margin-top:8px}
+.stack-view{display:flex;gap:12px;margin-top:12px}
+.tape-view{margin-top:10px}
+.tape-view>span{color:var(--muted);font-size:10px}
+.tape-cells{display:flex;margin-top:6px;max-width:600px;overflow:auto;padding:4px 0}
+.tape-cell{border:1px solid var(--border);min-width:28px;height:28px;display:grid;place-items:center}
+.tape-cell.head{background:var(--primary);color:#fff;border-color:var(--accent)}
+.accepting-path{color:var(--success);font-size:12px;overflow-wrap:anywhere}
+.simulation-error{color:var(--danger);font-size:13px}
+.batch-results{border-collapse:collapse;font-size:12px;margin-top:15px;min-width:50%;max-height:300px}
+.batch-results td,.batch-results th{text-align:left;padding:8px 15px;border-bottom:1px solid var(--border);white-space:pre-wrap}
+.batch-results caption{text-align:left;margin-bottom:10px;color:var(--muted)}
+
+/* Simulation controls and results */
+.simulation { container: simulation / inline-size; border-top: 1px solid var(--border); background: var(--panel); padding: 0 18px; }
+.simulation-heading,.transport,.simulation-actions,.simulation-input,.status-badge,[role=tablist] {
+  display: flex; align-items: center; gap: 8px;
+}
+.simulation-heading { position: sticky; top: 0; background: var(--panel); padding: 6px 0; z-index: 1; flex-wrap: wrap; }
+.simulation-heading h2 { margin: 0; font-size: 14px; }
+.collapse { padding-left: 0; font-size: 14px; }
+.status-badge { color: var(--accent); font-size: 12px; background: var(--tint); padding: 3px 9px; border-radius: 14px; }
+.status-badge svg { width: 14px; height: 14px; }
+[data-outcome=accepted] { color: var(--success); }
+[data-outcome=rejected], [data-outcome=invalid] { color: var(--danger); }
+[role=tablist] { margin-left: auto; border-radius: 9px; padding: 3px; gap: 1px; background: var(--bg); }
+[role=tab] { background: transparent; color: var(--muted); font-size: 12px; border: none; border-radius: 6px; padding: 6px 12px; }
+[role=tab][aria-selected=true] { color: var(--accent); background: var(--tint); font-weight: 600; }
+#sim-body { padding: 3px 0 14px; }
+.transport { gap: 12px; align-items: flex-end; }
+.simulation-input { flex: 1; min-width: 0; }
+.simulation .field { gap: 4px; margin: 0; }
+.simulation-input .field:first-child { flex: 1; min-width: 80px; }
+.simulation-input .field:last-child { min-width: 115px; }
+.simulation-input :is(input,select) { height: 36px; padding: 6px 9px; }
+.simulation-actions { gap: 3px; flex-wrap: wrap; }
+.simulation-actions .muted { font-variant-numeric: tabular-nums; margin-left: 7px; }
+#batch-panel .field { margin-bottom: 10px; }
+.batch-results { width: 100%; }
+.batch-results td { overflow-wrap: anywhere; }
+.configurations { padding-bottom: 3px; }
+.configuration { background: var(--bg); max-width: 100%; overflow-wrap: anywhere; }
+.configuration strong { font-size: 13px; }
+.remaining-input,.stack-view code,.tape-cell { white-space: pre-wrap; font-family: Consolas, monospace; }
+.tape-view > span { font-size: 12px; }
+.tape-cell.head { box-shadow: inset 0 -3px 0 white; }
+@container simulation (max-width: 990px) {
+  .simulation-actions .button:not(.primary) span { display: none; }
+  .simulation-actions .button { padding-inline: 8px; }
+}
+@container simulation (max-width: 655px) {
+  .transport { flex-direction: column; align-items: stretch; }
+  .simulation-actions { justify-content: center; }
+  .simulation-heading [role=tablist] { margin: 0; }
+}
+@media(pointer:coarse) {
+  .simulation-actions .button:not(.primary) span { display: none; }
+}
+
+/* Only newly executed graph elements animate. Geometry always follows input directly. */
+.graph-node.active circle { fill: color-mix(in srgb,var(--success) 19%,var(--panel)); stroke: var(--success); stroke-width: 3; }
+.graph-node.active .final-ring { fill: none; stroke-width: 1.5; }
+.graph-node.selected.active circle:first-of-type { stroke: var(--accent); }
+.graph-edge.executed path { stroke: var(--success); stroke-width: 3; }
+.graph-edge.executed.selected path { stroke: var(--accent); stroke-dasharray: 7 3; }
+.graph-node.active circle:first-of-type, .graph-edge.executed path { animation: highlight 95ms ease-out; }
+.inspector, .modal[open], .file-popover:popover-open, .guide { animation: enter 170ms ease-out; }
+.status-badge, .button .icon { transition: color .12s, background-color .12s; }
+@keyframes enter { from { opacity: 0; transform: translateY(5px); } }
+@keyframes highlight { from { stroke-width: 5; } }

@@ -158,6 +158,10 @@ catalog! {
     Rejected => "rejected", "rechazada";
     Invalid => "invalid", "inválida";
     Running => "running", "en curso";
+    Halted => "halted", "detenida";
+    Canceled => "canceled", "cancelada";
+    StepLimit => "step-limit", "límite de pasos";
+    ConfigLimit => "configuration-limit", "límite de configuraciones";
     Incomplete => "incomplete", "incompleta";
     Changes => "The machine changed. Restart the simulation.", "El autómata cambió. Reiniciá la simulación.";
     BatchChanges => "The machine changed. Restart batch testing.", "El autómata cambió. Reiniciá el lote.";
@@ -204,6 +208,10 @@ impl Language {
             Rejected,
             Invalid,
             Running,
+            Halted,
+            Canceled,
+            StepLimit,
+            ConfigLimit,
             Incomplete,
             Changes,
             BatchChanges,

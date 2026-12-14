@@ -4,6 +4,10 @@ use crate::{
     editor::{Field, input_keys},
     state,
 };
+use crate::{
+    i18n::Text as T,
+    icons::{Glyph, Icon},
+};
 use dioxus::prelude::*;
 use serde_json::{Value, json};
 
@@ -49,6 +53,8 @@ fn text(value: &Value) -> String {
 #[component]
 pub fn SimulationControls() -> Element {
     let mut ui = use_context::<EditorSignals>();
+    let l = (ui.language)();
+    let mut collapsed = use_signal(|| false);
     let mut batch = use_signal(|| false);
     use_future(move || async move {
         let mut elapsed = 0;
@@ -77,45 +83,75 @@ pub fn SimulationControls() -> Element {
             .unwrap_or("idle")
             .into()
     };
-    rsx! {section {class:"simulation",aria_label:"Simulation",
-        div {class:"simulation-heading",h2 {"Simulation"}span {class:"status-badge",role:"status","{status}"}
-            div {role:"tablist",aria_label:"Simulation mode",
-                button {role:"tab",id:"single-tab",aria_selected:(!*batch.read()).to_string(),aria_controls:"single-panel",tabindex:if *batch.read(){"-1"}else{"0"},onclick:move |_|batch.set(false),onkeydown:move |e|{if e.key()==Key::ArrowRight{batch.set(true);spawn(async {let _=document::eval("document.getElementById('batch-tab').focus()").await;});}},"Single input"}
-                button {role:"tab",id:"batch-tab",aria_selected:batch.read().to_string(),aria_controls:"batch-panel",tabindex:if *batch.read(){"0"}else{"-1"},onclick:move |_|batch.set(true),onkeydown:move |e|{if e.key()==Key::ArrowLeft{batch.set(false);spawn(async {let _=document::eval("document.getElementById('single-tab').focus()").await;});}},"Batch testing"}
+    let playing = sim.playing;
+    rsx! {section {class:"simulation",aria_label:l.t(T::Simulation),
+        div {class:"simulation-heading",
+            h2 {button {class:"button collapse",aria_expanded:(!collapsed()).to_string(),aria_controls:"sim-body",
+                onclick:move |_|collapsed.toggle(),
+                Icon{icon:if collapsed(){Glyph::Up}else{Glyph::Down}}{l.t(T::Simulation)}
+            }}
+            if !batch(){
+                span {class:"status-badge",role:"status","data-outcome":"{status}",
+                    if status=="accepted"{Icon{icon:Glyph::Check}}
+                    if status=="rejected" || status=="invalid" {Icon{icon:Glyph::Alert}}
+                    {l.message(&status)}
+                }
+            }
+            if !collapsed(){
+                div {role:"tablist",aria_label:l.t(T::Mode),
+                    onkeydown:move |e| {
+                        let next=match e.key(){
+                            Key::ArrowLeft|Key::ArrowRight=>!batch(),
+                            Key::Home=>false, Key::End=>true,_=>return
+                        };
+                        e.prevent_default();
+                        if next{ui.simulation.write().playing=false;}
+                        batch.set(next);
+                        let id=if next{"batch-tab"}else{"single-tab"};
+                        spawn(async move {let _=document::eval(&format!("document.getElementById('{id}').focus()")).await;});
+                    },
+                    button {role:"tab",id:"single-tab",aria_selected:(!batch()).to_string(),aria_controls:"single-panel",tabindex:if batch(){"-1"}else{"0"},onclick:move |_|batch.set(false),{l.t(T::Single)}}
+                    button {role:"tab",id:"batch-tab",aria_selected:batch().to_string(),aria_controls:"batch-panel",tabindex:if batch(){"0"}else{"-1"},onclick:move |_|{ui.simulation.write().playing=false;batch.set(true);},{l.t(T::Batch)}}
+                }
+            }else if playing{
+                Button{label:l.t(T::Pause),icon:Glyph::Pause,onclick:move |_|ui.simulation.write().playing=false}
             }
         }
+        div{id:"sim-body",hidden:collapsed(),
         if *batch.read(){div {role:"tabpanel",id:"batch-panel",aria_labelledby:"batch-tab",
-            label {class:"field",span {"Inputs — one word per line; an empty line is ε"}textarea {aria_label:"Batch inputs",rows:"4",value:"{sim.batch_input}",onkeydown:input_keys,oninput:move |e|ui.simulation.write().batch_input=e.value()}}
-            Button {label:"Run batch",primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(run_batch());}}
-            if !sim.batch_results.is_empty(){table {class:"batch-results",caption {"Batch results"}thead {tr {th {"Input"}th {"Outcome"}th {"Reason"}}}tbody {for (index,result) in sim.batch_results.iter().enumerate(){tr {key:"{index}",td {{result["input"].as_str().filter(|s|!s.is_empty()).unwrap_or("ε")}}td {{result["outcome"].as_str().unwrap_or("invalid")}}td {{result["incompleteReason"].as_str().or_else(||result["message"].as_str()).unwrap_or_default()}}}}}}}
+            label {class:"field",span {{l.t(T::BatchInfo)}}textarea {aria_label:l.t(T::Inputs),rows:"4",value:"{sim.batch_input}",onkeydown:input_keys,oninput:move |e|ui.simulation.write().batch_input=e.value()}}
+            Button {label:l.t(T::RunBatch),icon:Glyph::Play,primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(run_batch());}}
+            if !sim.batch_results.is_empty(){table {class:"batch-results",caption {{l.t(T::Results)}}thead {tr {th {{l.t(T::Input)}}th {{l.t(T::Outcome)}}th {{l.t(T::Reason)}}}}tbody {for (index,result) in sim.batch_results.iter().enumerate(){tr {key:"{index}",td {{result["input"].as_str().filter(|s|!s.is_empty()).unwrap_or("ε")}}td {"data-outcome":result["outcome"].as_str().unwrap_or("invalid"),{l.message(result["outcome"].as_str().unwrap_or("invalid"))}}td {{l.message(result["incompleteReason"].as_str().or_else(||result["message"].as_str()).unwrap_or_default())}}}}}}}
         }}else{div {role:"tabpanel",id:"single-panel",aria_labelledby:"single-tab",
-            div {class:"simulation-input",
-                Field {id:"simulation-input",label:"Input string",value:sim.input.clone(),oninput:move |value:String|{let mut s=ui.simulation.write();s.stop();s.input=value;}}
-                label {class:"field",span {"Playback speed"}select {aria_label:"Playback speed",value:"{sim.speed}",onchange:move |e|{if let Ok(speed)=e.value().parse(){ui.simulation.write().speed=speed;}},for (value,label) in [(100,"Fast"),(300,"Medium"),(500,"Normal"),(1000,"Slow")] {option {value:"{value}","{label}"}}}}
+            div{class:"transport", div {class:"simulation-input",
+                Field {id:"simulation-input",label:l.t(T::String),value:sim.input.clone(),oninput:move |value:String|{let mut s=ui.simulation.write();s.stop();s.input=value;}}
+                label {class:"field",span {{l.t(T::Speed)}}select {aria_label:l.t(T::Speed),value:"{sim.speed}",onkeydown:input_keys,onchange:move |e|{if let Ok(speed)=e.value().parse(){ui.simulation.write().speed=speed;}},for (value,label) in [(100,l.t(T::Fast)),(300,l.t(T::Medium)),(500,l.t(T::Normal)),(1000,l.t(T::Slow))] {option {value:"{value}","{label}"}}}}
             }
             div {class:"simulation-actions",
-                Button {label:"Reset",onclick:move |_|start(ui)}
-                Button {label:"Previous",disabled:sim.cursor==0,onclick:move |_|ui.simulation.write().previous()}
-                Button {label:"Next step",disabled:!sim.trace.is_empty()&&!sim.can_next(),onclick:move |_|next(ui)}
-                Button {label:if sim.playing{"Pause"}else{"Play"},primary:true,disabled:!sim.trace.is_empty()&&!sim.can_next(),onclick:move |_|{if ui.simulation.read().playing{ui.simulation.write().playing=false;}else{if ui.simulation.read().trace.is_empty(){start(ui);}let can=ui.simulation.read().can_next();ui.simulation.write().playing=can;}}}
-                Button {label:"Stop",disabled:sim.trace.is_empty(),onclick:move |_|ui.simulation.write().stop()}
-                span {class:"muted","Frame {sim.cursor} / {sim.trace.len().saturating_sub(1)}"}
+                Button {label:l.t(T::Reset),icon:Glyph::Reset,onclick:move |_|start(ui)}
+                Button {label:l.t(T::Previous),icon:Glyph::Previous,disabled:sim.cursor==0,onclick:move |_|ui.simulation.write().previous()}
+                Button {label:l.t(T::Next),icon:Glyph::Next,disabled:playing||(!sim.trace.is_empty()&&!sim.can_next()),onclick:move |_|next(ui)}
+                Button {label:l.t(if playing{T::Pause}else{T::Play}),icon:if playing{Glyph::Pause}else{Glyph::Play},primary:true,disabled:!sim.trace.is_empty()&&!sim.can_next(),onclick:move |_|{if ui.simulation.read().playing{ui.simulation.write().playing=false;}else{if ui.simulation.read().trace.is_empty(){start(ui);}let can=ui.simulation.read().can_next();ui.simulation.write().playing=can;}}}
+                Button {label:l.t(T::Stop),icon:Glyph::Stop,disabled:sim.trace.is_empty(),onclick:move |_|ui.simulation.write().stop()}
+                span {class:"muted","{l.t(T::Frame)} {sim.cursor} / {sim.trace.len().saturating_sub(1)}"}
             }
-            if let Some(error)=&sim.error {p {role:"alert",class:"simulation-error","{error}"}}
+            }
+            if let Some(error)=&sim.error {p {role:"alert",class:"simulation-error",{l.message(error)}}}
             if let Some(snapshot)=snapshot {
                 div {class:"configurations",
                     for (index,branch) in snapshot["configurations"].as_array().into_iter().flatten().enumerate(){
                         div {class:"configuration",key:"{index}",
-                            if let Some(state)=branch["config"]["currentState"].as_str(){strong {"State {state}"}}else{strong {{format!("States {}",branch["config"]["activeStates"].as_array().map(|a|a.iter().map(text).collect::<Vec<_>>().join(", ")).unwrap_or_default())}}}
-                            if let Some(remaining)=branch["config"]["remainingInput"].as_str(){span {class:"remaining-input",{format!("Remaining: {}",if remaining.is_empty(){"ε"}else{remaining})}}}
-                            if let Some(stack)=branch["config"]["stack"].as_array(){div {class:"stack-view",aria_label:"Stack",span {"Stack (bottom → top)"}code {{stack.iter().map(text).collect::<Vec<_>>().join(" · ")}}}}
-                            if let Some(tapes)=branch["config"]["tapes"].as_array(){for (t,tape) in tapes.iter().enumerate(){div {class:"tape-view",aria_label:format!("Tape {}",t+1),span {"Tape {t+1}"}div {class:"tape-cells",for (cell,symbol) in tape.as_array().into_iter().flatten().enumerate(){span {class:if branch["config"]["headPositions"][t].as_u64()==Some(cell as u64){"tape-cell head"}else{"tape-cell"},"{text(symbol)}"}}}}}}
+                            if let Some(state)=branch["config"]["currentState"].as_str(){strong {"{l.t(T::State)} {state}"}}else{strong {{format!("{} {}",l.t(T::States),branch["config"]["activeStates"].as_array().map(|a|a.iter().map(text).collect::<Vec<_>>().join(", ")).unwrap_or_default())}}}
+                            if let Some(remaining)=branch["config"]["remainingInput"].as_str(){span {class:"remaining-input",{format!("{} · {}",l.t(T::Remaining),if remaining.is_empty(){"ε"}else{remaining})}}}
+                            if let Some(stack)=branch["config"]["stack"].as_array(){div {class:"stack-view",aria_label:l.t(T::Stack),span {{l.t(T::StackOrder)}}code {{stack.iter().map(text).collect::<Vec<_>>().join(" · ")}}}}
+                            if let Some(tapes)=branch["config"]["tapes"].as_array(){for (t,tape) in tapes.iter().enumerate(){div {class:"tape-view",aria_label:format!("{} {}",l.t(T::Tape),t+1),span {"{l.t(T::Tape)} {t+1}"}div {class:"tape-cells",for (cell,symbol) in tape.as_array().into_iter().flatten().enumerate(){span {class:if branch["config"]["headPositions"][t].as_u64()==Some(cell as u64){"tape-cell head"}else{"tape-cell"},"{text(symbol)}"}}}}}}
                         }
                     }
                 }
-                if let Some(path)=snapshot["acceptingPath"].as_array(){p {class:"accepting-path",{format!("Accepting path: {}",if path.is_empty(){"ε".into()}else{path.iter().map(text).collect::<Vec<_>>().join(" → ")})}}}
+                if let Some(path)=snapshot["acceptingPath"].as_array(){p {class:"accepting-path",{format!("{} · {}",l.t(T::Path),if path.is_empty(){"ε".into()}else{path.iter().map(text).collect::<Vec<_>>().join(" → ")})}}}
             }
         }}
+        }
     }}
 }
 async fn run_batch() {

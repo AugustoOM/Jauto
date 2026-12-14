@@ -21,3 +21,28 @@ test('converts regex to NFA, determinizes and restores the old graph with undo',
   await page.goto('/');await page.getByRole('button',{name:/Finite automaton/}).click();await page.getByRole('button',{name:'Conversions',exact:true}).click();await page.getByLabel('Regular expression',{exact:true}).fill('a*');await page.getByRole('button',{name:'Regex → NFA',exact:true}).click();await expect(page.locator('[data-state-id]')).not.toHaveCount(0);await page.getByRole('button',{name:'Conversions',exact:true}).click();await page.getByRole('button',{name:'NFA → DFA',exact:true}).click();await page.getByLabel('Input string').fill('aaa');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.status-badge')).toHaveText('accepted');await page.getByRole('button',{name:'Undo',exact:true}).click();await expect(page.getByText(/The machine changed/)).toBeVisible();
 });
 
+
+test('simulation retains trace, selection and inputs when folded or localized',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page,xml);
+  await page.locator('.graph-node').click();
+  await page.getByLabel('Input string').fill('a');
+  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await page.getByRole('button',{name:'Next step'}).click();
+  await expect(page.locator('.graph-node.selected.active')).toHaveCount(1);
+  await expect(page.locator('.graph-edge.executed path')).toHaveCSS('animation-name','none');
+  await page.getByRole('button',{name:'Simulation',exact:true}).click();
+  await expect(page.locator('#sim-body')).toBeHidden();
+  await page.getByLabel('Language').selectOption('es');
+  await page.getByRole('button',{name:'Tema claro'}).click();
+  await expect(page.locator('.status-badge')).toHaveText('aceptada');
+  await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await expect(page.getByLabel('Cadena de entrada')).toHaveValue('a');
+  await expect(page.getByText('Paso 1 / 1')).toBeVisible();
+  await page.getByRole('button',{name:'Anterior',exact:true}).click();
+  await expect(page.locator('.status-badge')).toHaveText('en curso');
+  await page.getByRole('tab',{name:'Individual'}).press('ArrowRight');
+  await page.getByLabel('Entradas del lote').fill('a\nb');
+  await page.getByRole('button',{name:'Ejecutar lote'}).click();
+  await expect(page.locator('tbody tr td:nth-child(2)')).toHaveText(['aceptada','rechazada']);
+});

@@ -24,7 +24,7 @@ impl PartialEq for EdgeRef {
 #[component]
 fn EdgeGlyph(shape: EdgeRef, selected: bool, executed: bool) -> Element {
     let edge = &shape.0;
-    rsx! {g {class:if selected{"graph-edge selected"}else if executed{"graph-edge executed"}else{"graph-edge"},"data-edge-id":"{edge.id}",path {d:"{edge.path}",marker_end:"url(#live-arrow)"}text {x:"{edge.label_at.x}",y:"{edge.label_at.y}",text_anchor:"middle","xml:space":"preserve","{edge.label}"}}}
+    rsx! {g {class:"graph-edge",class:if selected{"selected"},class:if executed{"executed"},"data-edge-id":"{edge.id}",path {d:"{edge.path}",marker_end:"url(#live-arrow)"}text {x:"{edge.label_at.x}",y:"{edge.label_at.y}",text_anchor:"middle","xml:space":"preserve","{edge.label}"}}}
 }
 
 #[derive(serde::Deserialize)]
@@ -316,7 +316,7 @@ fn Canvas() -> Element {
             defs {marker {id:"live-arrow",view_box:"0 0 10 10",ref_x:"9",ref_y:"5",marker_width:"7",marker_height:"7",orient:"auto-start-reverse",path {d:"M0 0L10 5L0 10Z"}}}
             g {transform:"translate({view.x} {view.y}) scale({view.zoom})",
                 for edge in edges {EdgeGlyph {key:"{edge.id}",shape:EdgeRef(edge.clone()),selected:matches!(&selection,Some(Selection::Transition(id)) if id==&edge.id),executed:executed.contains(edge.id.as_str())}}
-                for node in nodes {g {key:"{node.id}",class:if matches!(&selection,Some(Selection::State(id)) if id==&node.id){"graph-node selected"}else if active.contains(&node.id){"graph-node active"}else{"graph-node"},class:if origin==Some(node.id.as_str()){"link-origin"},class:if dest==Some(node.id.as_str()){"link-target"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
+                for node in nodes {g {key:"{node.id}",class:"graph-node",class:if matches!(&selection,Some(Selection::State(id)) if id==&node.id){"selected"},class:if active.contains(&node.id){"active"},class:if origin==Some(node.id.as_str()){"link-origin"},class:if dest==Some(node.id.as_str()){"link-target"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
                     if node.is_initial{path {class:"initial-arrow",d:"M -65 0 H -31",marker_end:"url(#live-arrow)"}}
                     circle {r:"28"}
                     if node.is_final{circle {class:"final-ring",r:"23"}}
