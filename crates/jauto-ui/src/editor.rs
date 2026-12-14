@@ -1,3 +1,4 @@
+use crate::gestures::{Gestures, Input};
 use crate::{
     EditorSignals,
     app::{Button, edit},
@@ -26,23 +27,30 @@ fn EdgeGlyph(shape: EdgeRef, selected: bool, executed: bool) -> Element {
     rsx! {g {class:if selected{"graph-edge selected"}else if executed{"graph-edge executed"}else{"graph-edge"},"data-edge-id":"{edge.id}",path {d:"{edge.path}",marker_end:"url(#live-arrow)"}text {x:"{edge.label_at.x}",y:"{edge.label_at.y}",text_anchor:"middle","xml:space":"preserve","{edge.label}"}}}
 }
 
-#[derive(Debug, Clone)]
-enum Gesture {
-    Move {
-        id: String,
-        client: Point,
-        start: Point,
-        end: Point,
+#[derive(serde::Deserialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+enum CanvasEvent {
+    Size {
+        width: f64,
+        height: f64,
     },
-    Pan {
-        client: Point,
-        start: Viewport,
+    Wheel {
+        x: f64,
+        y: f64,
+        dx: f64,
+        dy: f64,
+        zoom: bool,
     },
-    Link {
-        from: String,
-        end: Point,
+    Space {
+        held: bool,
     },
+    Cancel,
 }
+fn local_point(e: &PointerEvent) -> Point {
+    let p = e.element_coordinates();
+    Point { x: p.x, y: p.y }
+}
+
 #[component]
 pub fn EditorView() -> Element {
     let mut ui = use_context::<EditorSignals>();
@@ -143,10 +151,18 @@ fn Toolbar(mut inspector: Signal<bool>) -> Element {
 
 #[component]
 fn Canvas() -> Element {
-    let ui = use_context::<EditorSignals>();
+    let mut ui = use_context::<EditorSignals>();
     let l = (ui.language)();
     let mut viewport = use_signal(Viewport::default);
-    let mut gesture = use_signal(|| None::<Gesture>);
+    let mut gesture = use_signal(Gestures::default);
+    let context = use_memo(move || {
+        let d = ui.document.read();
+        (d.tool, d.revision)
+    });
+    use_effect(move || {
+        let _ = context.read();
+        gesture.set(Gestures::default());
+    });
     let mut size = use_signal(|| (1000.0, 500.0));
     let mut space = use_signal(|| false);
     let resize_channel =
@@ -160,8 +176,8 @@ fn Canvas() -> Element {
     let committed_index = use_memo(move || RenderIndex::new(&ui.document.read().automaton));
     let index = use_memo(move || {
         let base = committed_index.read();
-        if let Some(Gesture::Move { id, end, .. }) = &*gesture.read() {
-            base.preview_move(id, *end)
+        if let Some((id, end)) = gesture.read().preview() {
+            base.preview_move(id, end)
         } else {
             base.clone()
         }
@@ -220,6 +236,26 @@ fn Canvas() -> Element {
             .map(str::to_owned)
             .collect();
     }
+    let g = gesture.read();
+    let link = g.link();
+    let origin = g.source.as_deref().or_else(|| link.map(|(from, _)| from));
+    let dest = link
+        .and_then(|(_, p)| base.hit_state(p))
+        .map(|s| s.id.as_str());
+    let tool = ui.document.read().tool;
+    let cursor = if g.panning() {
+        "grabbing"
+    } else if *space.read() {
+        "grab"
+    } else if g.preview().is_some() {
+        "grabbing"
+    } else if origin.is_some() || matches!(tool, Tool::AddTransition | Tool::AddState) {
+        "crosshair"
+    } else if tool == Tool::Delete {
+        "not-allowed"
+    } else {
+        "default"
+    };
     rsx! {section {class:"canvas-shell",style:format!("background-position:{}px {}px;background-size:{2}px {2}px",view.x,view.y,24.0*view.zoom),aria_label:l.t(T::Diagram),
         div {class:"viewport-tools",
             Button {label:l.t(T::ZoomOut),compact:true,icon:Glyph::Minus,onclick:move |_|{let (w,h)=*size.read();viewport.write().zoom_at(0.8,w/2.0,h/2.0);}}
@@ -227,52 +263,73 @@ fn Canvas() -> Element {
             Button {label:l.t(T::ZoomIn),compact:true,icon:Glyph::Plus,onclick:move |_|{let (w,h)=*size.read();viewport.write().zoom_at(1.25,w/2.0,h/2.0);}}
             Button {label:l.t(T::Fit),compact:true,icon:Glyph::Fit,onclick:move |_|{let (w,h)=*size.read();viewport.set(Viewport::fit(index.read().bounds,w,h));}}
         }
-        svg {id:"automaton-canvas",class:"automaton-canvas",width:"100%",height:"100%",tabindex:"0",role:"img","aria-label":l.t(T::Canvas),
+        svg {id:"automaton-canvas",class:"automaton-canvas",style:"cursor:{cursor}",width:"100%",height:"100%",tabindex:"0",role:"img","aria-label":l.t(T::Canvas),
             onmounted:move |_|{let channel=resize_channel.clone();spawn(async move{
-                let mut observer=document::eval(r#"
-                    const canvas=document.getElementById('automaton-canvas');
-                    const resize=new ResizeObserver(entries=>{
-                        const {width,height}=entries[0].contentRect;
-                        dioxus.send([width,height]);
-                    });
-                    resize.observe(canvas);
-                    await dioxus.recv();
-                    resize.disconnect();
-                "#);
+                let mut observer=document::eval(include_str!("../assets/canvas.js"));
                 *channel.borrow_mut()=Some(observer);
-                while let Ok([width,height])=observer.recv::<[f64;2]>().await {
-                    size.set((width,height));
+                while let Ok(event)=observer.recv::<CanvasEvent>().await {
+                    match event {
+                        CanvasEvent::Size{width,height}=>size.set((width,height)),
+                        CanvasEvent::Space{held}=>space.set(held),
+                        CanvasEvent::Cancel=>{
+                            space.set(false);
+                            gesture.set(Gestures::default());
+                            ui.held_modifier.set(String::new());
+                        }
+                        CanvasEvent::Wheel{x,y,dx,dy,zoom}=>{
+                            if gesture.read().active(){continue}
+                            let mut v=viewport.write();
+                            if zoom {v.zoom_at((-dy*0.003).exp(),x,y);}
+                            else{v.x-=dx;v.y-=dy;}
+                        }
+                    }
                 }
             });},
-            oncontextmenu:move |e|e.prevent_default(),
-            onkeydown:move |e|{if e.key()==Key::Character(" ".into()){e.prevent_default();space.set(true);}},onkeyup:move |_|space.set(false),
-            onwheel:move |e|{e.prevent_default();let delta=e.delta().strip_units().y;let (w,h)=*size.read();viewport.write().zoom_at(if delta<0.0{1.1}else{1.0/1.1},w/2.0,h/2.0);},
-            onpointerdown:move |e| {
-                let p=e.element_coordinates();let client=e.client_coordinates();let world=viewport.read().world(p.x,p.y);let hit=index.read().hit_state(world).cloned();let edge=index.read().hit_edge(world).map(|e|e.id.clone());let button=e.trigger_button();let modifiers=e.modifiers();let tool=ui.document.read().tool;
-                if button==Some(MouseButton::Secondary) {e.prevent_default();if modifiers.contains(Modifiers::CONTROL)||modifiers.contains(Modifiers::META){if let Some(s)=hit{edit(|d|{d.select(Some(Selection::State(s.id)))?;d.delete_selection()});}else if let Some(id)=edge{edit(|d|{d.select(Some(Selection::Transition(id)))?;d.delete_selection()});}}else{edit(|d|{d.add_state(world.x,world.y)?;Ok(())});}return}
-                if button==Some(MouseButton::Auxiliary)||*space.read(){e.prevent_default();gesture.set(Some(Gesture::Pan{client:Point{x:client.x,y:client.y},start:*viewport.read()}));}
-                else if tool==Tool::AddState{edit(|d|{d.add_state(world.x,world.y)?;Ok(())});}
-                else if let Some(s)=hit {
-                    if tool==Tool::Delete {edit(|d|{d.select(Some(Selection::State(s.id)))?;d.delete_selection()});}
-                    else if tool==Tool::AddTransition||modifiers.contains(Modifiers::SHIFT){gesture.set(Some(Gesture::Link{from:s.id,end:world}));}
-                    else{edit(|d|d.select(Some(Selection::State(s.id.clone()))));gesture.set(Some(Gesture::Move{id:s.id,client:Point{x:client.x,y:client.y},start:Point{x:s.x,y:s.y},end:Point{x:s.x,y:s.y}}));}
-                }else if let Some(id)=edge{edit(|d|{d.select(Some(Selection::Transition(id)))?;if tool==Tool::Delete{d.delete_selection()?;}Ok(())});}else{edit(|d|d.select(None));}
-                if gesture.read().is_some(){let pointer=e.pointer_id();spawn(async move{let _=document::eval(&format!("document.getElementById('automaton-canvas')?.setPointerCapture({pointer})")).await;});}
+            onpointerdown:move |e|{
+                let button=e.trigger_button();
+                let right=button==Some(MouseButton::Secondary);
+                let modifiers=e.modifiers();
+                let input=Input{
+                    id:e.pointer_id(),point:local_point(&e),touch:e.pointer_type()=="touch",right,
+                    pan:button==Some(MouseButton::Auxiliary)||*space.read(),
+                    shift:modifiers.contains(Modifiers::SHIFT),
+                    remove:right&&modifiers.intersects(Modifiers::CONTROL|Modifiers::META),
+                    tool:ui.document.read().tool,
+                };
+                gesture.write().down(input,*viewport.read(),&committed_index.read());
             },
-            onpointermove:move |e| {let client=e.client_coordinates();let local=e.element_coordinates();let current=gesture.read().clone();match current{Some(Gesture::Move{id,client:start_client,start,..})=>{let zoom=viewport.read().zoom;gesture.set(Some(Gesture::Move{id,client:start_client,start,end:Point{x:start.x+(client.x-start_client.x)/zoom,y:start.y+(client.y-start_client.y)/zoom}}));},Some(Gesture::Pan{client:start,start:old})=>viewport.set(Viewport{x:old.x+client.x-start.x,y:old.y+client.y-start.y,zoom:old.zoom}),Some(Gesture::Link{from,..})=>gesture.set(Some(Gesture::Link{from,end:viewport.read().world(local.x,local.y)})),None=>{}}},
-            onpointerup:move |e| {let current=gesture.read().clone();match current{Some(Gesture::Move{id,start,end,..})=>{if (start.x-end.x).abs()+(start.y-end.y).abs()>0.1 {edit(|d|d.move_state(&id,end.x,end.y));}},Some(Gesture::Link{from,end})=>{if let Some(target)=index.read().hit_state(end).map(|s|s.id.clone()){edit(|d|{d.add_transition(&from,&target)?;Ok(())});}},_=>{}}gesture.set(None);let pointer=e.pointer_id();spawn(async move{let _=document::eval(&format!("const c=document.getElementById('automaton-canvas');if(c?.hasPointerCapture({pointer}))c.releasePointerCapture({pointer});")).await;});},
-            onpointercancel:move |_|gesture.set(None),
+            onpointermove:move |e|{
+                if !gesture.read().owns(e.pointer_id()){return;}
+                if let Some(v)=gesture.write().motion(e.pointer_id(),local_point(&e),&committed_index.read()){viewport.set(v);}
+            },
+            onpointerup:move |e|{
+                let id=e.pointer_id();
+                if !gesture.read().owns(id){return;}
+                let mut g=gesture.write();
+                let base=committed_index.read();
+                if let Some(v)=g.motion(id,local_point(&e),&base){viewport.set(v);}
+                if g.panning(){*g=Gestures::default();return;}
+                if let Err(err)=g.release(id,&base,&mut ui.document.write()){ui.message.set(Some(err));}
+            },
+            onpointercancel:move |_|gesture.set(Gestures::default()),
+            onlostpointercapture:move |e|if gesture.read().owns(e.pointer_id()){gesture.set(Gestures::default());},
             defs {marker {id:"live-arrow",view_box:"0 0 10 10",ref_x:"9",ref_y:"5",marker_width:"7",marker_height:"7",orient:"auto-start-reverse",path {d:"M0 0L10 5L0 10Z"}}}
             g {transform:"translate({view.x} {view.y}) scale({view.zoom})",
                 for edge in edges {EdgeGlyph {key:"{edge.id}",shape:EdgeRef(edge.clone()),selected:matches!(&selection,Some(Selection::Transition(id)) if id==&edge.id),executed:executed.contains(edge.id.as_str())}}
-                for node in nodes {g {key:"{node.id}",class:if matches!(&selection,Some(Selection::State(id)) if id==&node.id){"graph-node selected"}else if active.contains(&node.id){"graph-node active"}else{"graph-node"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
+                for node in nodes {g {key:"{node.id}",class:if matches!(&selection,Some(Selection::State(id)) if id==&node.id){"graph-node selected"}else if active.contains(&node.id){"graph-node active"}else{"graph-node"},class:if origin==Some(node.id.as_str()){"link-origin"},class:if dest==Some(node.id.as_str()){"link-target"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
                     if node.is_initial{path {class:"initial-arrow",d:"M -65 0 H -31",marker_end:"url(#live-arrow)"}}
                     circle {r:"28"}
                     if node.is_final{circle {class:"final-ring",r:"23"}}
                     text {text_anchor:"middle",dominant_baseline:"central","xml:space":"preserve","{node.name}"}
                 }}
                 for (text,p) in &base.notes {text {class:"diagram-note",x:"{p.x}",y:"{p.y}","xml:space":"preserve","{text}"}}
-                if let Some(Gesture::Link{from,end})=&*gesture.read(){if let Some(s)=base.nodes.iter().find(|s|s.id==*from){path {class:"connection-preview",d:"M {s.x} {s.y} L {end.x} {end.y}"}}}
+                if let Some((from,end))=link{if let Some(s)=base.nodes.iter().find(|s|s.id==from){path {class:"connection-preview",d:"M {s.x} {s.y} L {end.x} {end.y}"}}}
+            }
+        }
+        if g.source.is_some() || tool==Tool::AddTransition {
+            div{class:"connect-hint",role:"status",
+                if g.source.is_some(){{l.t(T::ChooseTarget)} Button{label:l.t(T::Cancel),icon:Glyph::Close,onclick:move |_|gesture.set(Gestures::default())}}
+                else{{l.t(T::Tap)}}
             }
         }
         if base.nodes.is_empty(){div {class:"empty-canvas",h2 {{l.t(T::Empty)}}p {{l.t(T::Hint)}}Button {label:l.t(T::AddState),icon:Glyph::Plus,primary:true,onclick:move |_|edit(|d|{d.add_state(160.0,180.0)?;Ok(())})}}}

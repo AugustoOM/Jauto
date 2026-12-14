@@ -66,3 +66,15 @@ input,select,textarea { scroll-margin-block: 46px; }
   .editor-toolbar .button span { display: none; }
   .semantic-panel summary { display: flex; align-items: center; }
 }
+
+.graph-node.link-origin circle { stroke: var(--accent); stroke-width: 3; fill: var(--card); }
+.graph-node.link-target circle { stroke: var(--success); stroke-width: 4; }
+.graph-node .final-ring { fill: none; }
+.connection-preview { pointer-events: none; }
+.connect-hint {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; padding: 5px 12px; border-radius: 10px;
+  background: var(--panel); color: var(--accent); font-size: 13px;
+  border: 1px solid var(--border); white-space: nowrap; pointer-events: none;
+}
+.connect-hint button { pointer-events: auto; }

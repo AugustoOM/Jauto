@@ -5,6 +5,7 @@ mod conversion;
 pub mod desktop;
 mod editor;
 pub mod geometry;
+mod gestures;
 pub mod i18n;
 pub mod icons;
 pub mod platform;
