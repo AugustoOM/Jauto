@@ -5,6 +5,17 @@ import {createHash} from 'node:crypto';
 
 async function create(page){await page.goto('/');await page.getByRole('button',{name:/Finite automaton/}).click();await page.locator('.empty-canvas').getByRole('button',{name:'Add state',exact:true}).click();}
 
+test('global shortcuts work from Home and immediately after creating an empty document',async({page})=>{
+  await page.goto('/');await expect(page.getByRole('heading',{name:/From an idea/})).toBeVisible();await page.keyboard.press('Control+n');await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
+  const pending=page.waitForEvent('download');await page.keyboard.press('Control+s');const download=await pending;expect(await readFile(await download.path(),'utf8')).toContain('<type>fa</type>');
+  await page.keyboard.press('Alt+ArrowLeft');await expect(page.getByRole('heading',{name:/From an idea/})).toBeVisible();await page.keyboard.press('Control+n');await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
+});
+
+test('canceling unsaved changes restores the invoking control and shields the graph from Delete',async({page})=>{
+  await create(page);const trigger=page.getByRole('button',{name:/Jauto Automata/});await trigger.click();await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Delete');await expect(page.locator('[data-state-id]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await expect(trigger).toBeFocused();
+});
+
 test('PNG includes the whole graph outside the viewport and decodes successfully',async({page},testInfo)=>{
   await page.goto('/');const picker=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open',exact:true}).click();await (await picker).setFiles(fileURLToPath(new URL('../fixtures/export.jff',import.meta.url)));
   await expect(page.getByText('2 states · 3 transitions',{exact:true})).toBeVisible();await expect(page.locator('[data-state-id]')).toHaveCount(0);

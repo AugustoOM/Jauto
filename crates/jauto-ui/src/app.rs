@@ -41,6 +41,23 @@ pub fn App() -> Element {
         }
     });
     use_context_provider(|| Dispatcher(dispatcher));
+    let focus_key = use_memo(move || {
+        let document = ui.document.read();
+        (
+            document.document_id,
+            document.view,
+            document.revision,
+            *pending.read(),
+            *ui.busy.read(),
+        )
+    });
+    use_effect(move || {
+        let _ = focus_key.read();
+        spawn(async {
+            // Removed views/dialogs can leave focus on body, outside our key handler.
+            let _ = document::eval("if(document.activeElement===document.body)document.getElementById('app-root')?.focus();return null;").await;
+        });
+    });
     #[cfg(all(feature = "desktop", not(target_arch = "wasm32")))]
     crate::desktop::use_native_shell(ui);
     use_hook(move || match platform::load_recovery() {
@@ -95,7 +112,7 @@ pub fn App() -> Element {
     rsx! {
         style { {include_str!("../assets/app.css")} }
         document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
-        div {class:"app", "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
+        div {id:"app-root",tabindex:"-1",class:"app", "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
             header {class:"app-header",
                 button {class:"brand",onclick:move |_|request(Action::Home),span {class:"brand-mark","J"} "Jauto" span {class:"brand-detail","Automata Studio"}}
                 if editor {div {class:"document-name",span {"{name}"} if dirty{span {class:"dirty",aria_label:"Unsaved changes","●"}}}}
@@ -308,12 +325,22 @@ pub async fn perform(action: Action) {
 fn UnsavedDialog(action: Action) -> Element {
     let mut shell = use_context::<Shell>();
     let ui = use_context::<EditorSignals>();
-    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{event.stop_propagation();if event.key()==Key::Escape {event.prevent_default();if !*ui.busy.read(){shell.pending.set(None);}}},
+    rsx! {dialog {class:"modal",aria_labelledby:"unsaved-title",onmounted:move |_|{spawn(async {let _=document::eval("document.getElementById('unsaved-dialog').showModal()").await;});},id:"unsaved-dialog",onkeydown:move |event|{event.stop_propagation();if event.key()==Key::Escape {event.prevent_default();if !*ui.busy.read(){dismiss_pending(None);}}},
         h2 {id:"unsaved-title","Save changes before continuing?"}p {"Your current document has unsaved changes."}
         div {class:"dialog-actions",
-            Button {label:"Cancel".to_string(),disabled:*ui.busy.read(),onclick:move |_|shell.pending.set(None)}
-            Button {label:"Discard".to_string(),disabled:*ui.busy.read(),onclick:move |_|{shell.pending.set(None);queue(action);}}
-            Button {label:"Save changes".to_string(),primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(async move {if save_current(false).await {queue(action);shell.pending.set(None);}});}}
+            Button {label:"Cancel".to_string(),disabled:*ui.busy.read(),onclick:move |_|dismiss_pending(None)}
+            Button {label:"Discard".to_string(),disabled:*ui.busy.read(),onclick:move |_|dismiss_pending(Some(action))}
+            Button {label:"Save changes".to_string(),primary:true,disabled:*ui.busy.read(),onclick:move |_|{spawn(async move {if save_current(false).await {let _=document::eval("document.getElementById('unsaved-dialog')?.close()").await;queue(action);shell.pending.set(None);}});}}
         }
     }}
+}
+fn dismiss_pending(action: Option<Action>) {
+    let mut shell = consume_context::<Shell>();
+    spawn(async move {
+        let _ = document::eval("document.getElementById('unsaved-dialog')?.close()").await;
+        if let Some(action) = action {
+            queue(action);
+        }
+        shell.pending.set(None);
+    });
 }
