@@ -10,6 +10,8 @@
 
 Compatibility is under active development. See the [JFLAP 7.1 compatibility contract](docs/COMPATIBILITY.md) for current limitations and the [action plan](ACTION_PLAN.md) for progress.
 
+The Rust/Dioxus editor is available in `apps/jauto-web` and `apps/jauto-desktop`. Its installers and static Web container are being validated before cutover; see [phase 6 status and commands](docs/PHASE6.md). The Vue/Tauri commands below remain available during validation.
+
 - **DFA / NFA** — create, edit, and simulate finite automata
 - **PDA** — pushdown automata with stack visualization
 - **Turing Machine** — single-tape Turing machine editor and simulator

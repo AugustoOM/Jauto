@@ -1,5 +1,7 @@
 # Desktop release process
 
+The Rust/Dioxus migration has a separate, non-publishing distribution validation workflow. See [phase 6](PHASE6.md) for packaging, checksums, universal macOS support and current validation status. The legacy publication workflow below remains until the cutover gate passes; it must not publish the Rust validation artifacts as `v0.3.0`.
+
 Jauto publishes Windows x64 and universal macOS installers from `.github/workflows/desktop-release.yml`. A release is created only after dependency audit, lint, tests, type checks, web and desktop frontend builds, native builds, installer smoke tests, and all applicable signature checks succeed.
 
 ## Optional repository secrets
