@@ -1,3 +1,4 @@
+use crate::icons::{Glyph, Icon};
 use crate::{EditorSignals, platform, state::View, use_editor_signals};
 use dioxus::prelude::*;
 use futures_util::StreamExt;
@@ -25,10 +26,24 @@ pub fn Button(
     #[props(default)] title: String,
     #[props(default)] disabled: bool,
     #[props(default)] primary: bool,
-    #[props(default)] pressed: bool,
+    pressed: Option<bool>,
+    icon: Option<Glyph>,
+    #[props(default)] compact: bool,
+    #[props(default)] danger: bool,
     onclick: EventHandler<MouseEvent>,
 ) -> Element {
-    rsx! {button {r#type:"button",class:if primary{"button primary"}else{"button"},title,disabled,aria_pressed:pressed.to_string(),onclick,"{label}"}}
+    let tooltip = if title.is_empty() && (compact || icon.is_some()) {
+        label.clone()
+    } else {
+        title
+    };
+    rsx! {button {
+        r#type:"button", class:"button", class:if primary{"primary"}, class:if compact{"compact"},
+        class:if danger{"danger"},title:tooltip,aria_label:"{label}",disabled,
+        aria_pressed:pressed.map(|v|v.to_string()),onclick,
+        if let Some(icon)=icon {Icon{icon}}
+        if !compact {span{"{label}"}}
+    }}
 }
 #[component]
 pub fn App() -> Element {
@@ -110,7 +125,7 @@ pub fn App() -> Element {
     let dirty = d.is_dirty();
     let light = *ui.light.read();
     rsx! {
-        style { {include_str!("../assets/app.css")} }
+        style { {include_str!("../assets/app.css")} {include_str!("../assets/controls.css")} }
         document::Title { {format!("{name}{} — Jauto", if dirty {" *"}else{""})} }
         div {id:"app-root",tabindex:"-1",class:"app", "data-theme":if light{"light"}else{"dark"},onkeydown:global_keys,onkeyup:move |_|ui.held_modifier.set(String::new()),
             header {class:"app-header",
@@ -122,7 +137,7 @@ pub fn App() -> Element {
                         Button {label:"Save".to_string(),primary:true,title:"Ctrl+S".to_string(),disabled:*ui.busy.read(),onclick:move |_|{spawn(async { save_current(false).await; });}}
                         Button {label:"Save as".to_string(),disabled:*ui.busy.read(),onclick:move |_|{spawn(async { save_current(true).await; });}}
                     }
-                    Button {label:if light{"Dark theme".to_string()}else{"Light theme".to_string()},onclick:move |_|{let value=!*ui.light.read();ui.light.set(value);}}
+                    Button {label:if light{"Dark theme".to_string()}else{"Light theme".to_string()},onclick:move |_|{ui.toggle_theme();}}
                 }
             }
             if let Some(message)=ui.message.read().clone(){div {class:"message",role:"alert",span {"{message}"} button {aria_label:"Dismiss message",onclick:move |_|ui.message.set(None),"×"}}}

@@ -37,3 +37,51 @@ pub async fn save(
 pub async fn export(bytes: &[u8], name: &str) -> Result<bool> {
     service()?.export_png(bytes, name).await
 }
+
+#[derive(Clone, Copy, Debug, Default, serde::Serialize, serde::Deserialize, PartialEq)]
+pub struct Preferences {
+    pub language: Option<crate::i18n::Language>,
+    pub light: bool,
+}
+
+#[cfg(target_arch = "wasm32")]
+const PREFERENCES_KEY: &str = "jauto.preferences.v1";
+
+#[cfg(not(target_arch = "wasm32"))]
+fn preferences_path() -> Option<std::path::PathBuf> {
+    Some(
+        service()
+            .ok()?
+            .recovery_path()
+            .with_file_name("preferences-v1.json"),
+    )
+}
+
+pub fn preferences() -> Preferences {
+    #[cfg(target_arch = "wasm32")]
+    let stored = web_sys::window()
+        .and_then(|w| w.local_storage().ok().flatten())
+        .and_then(|s| s.get_item(PREFERENCES_KEY).ok().flatten());
+    #[cfg(not(target_arch = "wasm32"))]
+    let stored = preferences_path().and_then(|p| std::fs::read_to_string(p).ok());
+    stored
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+pub fn remember(preferences: Preferences) {
+    let Ok(json) = serde_json::to_string(&preferences) else {
+        return;
+    };
+    #[cfg(target_arch = "wasm32")]
+    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+        let _ = storage.set_item(PREFERENCES_KEY, &json);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(path) = preferences_path()
+        && let Some(dir) = path.parent()
+        && std::fs::create_dir_all(dir).is_ok()
+    {
+        let _ = std::fs::write(path, json);
+    }
+}

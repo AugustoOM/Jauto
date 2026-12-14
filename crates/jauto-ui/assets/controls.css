@@ -1,0 +1,44 @@
+/* Theme and common controls */
+:root { font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.app {
+  --bg: #1b1b1b; --panel: #232323; --card: #282828; --border: #414141;
+  --text: #f0f0f0; --muted: #b5b5b5; --accent: #91a7ff; --danger: #ff8787;
+  --primary: #4263eb; --red: #e03131; --success: #70dcb3; --grid: #404040;
+  --tint: color-mix(in srgb, var(--accent) 13%, transparent);
+  --shadow: 0 12px 36px #0003;
+  color-scheme: dark; color: var(--text); background: var(--bg);
+  display: flex; flex-direction: column; min-height: 100dvh;
+}
+.app[data-theme=light] {
+  --bg: #fafafa; --panel: #fff; --card: #f0f0f0; --border: #dbdbdf;
+  --text: #141414; --muted: #585963; --accent: #3b5bdb; --danger: #c92a2a;
+  --success: #12704e; --grid: #dddde2; --shadow: 0 10px 30px #16264917;
+  color-scheme: light;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+.icon { flex: none; pointer-events: none; vertical-align: middle; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid transparent; border-radius: 8px; min-height: 34px;
+  background: transparent; padding: 6px 10px; font-weight: 550; font-size: 13px;
+  transition: background-color .13s, color .13s, border-color .13s;
+}
+.button.compact { width: 34px; padding: 0; flex: none; }
+.button:hover:enabled, .button[aria-pressed=true] { background: var(--tint); color: var(--accent); }
+.button[aria-pressed=true] { box-shadow: inset 0 -2px var(--accent); }
+.button.primary { background: var(--primary); color: white; padding-inline: 15px; }
+.button.primary:hover:enabled { background: #3b5bdb; color: white; }
+.button.danger { color: var(--danger); }
+.button.danger:is(:hover:enabled,[aria-pressed=true]) { color: var(--danger); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.button.danger[aria-pressed=true] { box-shadow: inset 0 -2px var(--red); }
+.app :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer:coarse) {
+  .app :is(button, input:not([type=checkbox]), select, summary, .check-field) { min-height: 44px; min-width: 44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
