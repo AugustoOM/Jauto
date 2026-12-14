@@ -20,7 +20,7 @@ if(process.platform==='win32'){
   const mergeMachO=(path)=>{for(const entry of readdirSync(path,{withFileTypes:true})){
     const absolute=join(path,entry.name);if(entry.isDirectory())mergeMachO(absolute);
     else if(!lstatSync(absolute).isSymbolicLink()&&execFileSync('file',['-b',absolute],{encoding:'utf8'}).includes('Mach-O')){
-      const rel=relative(armApp,absolute),dest=join(app,rel);run('lipo',['-create',absolute,join(intelApp,rel),'-output',dest]);run('lipo',['-verify_arch','arm64','x86_64',dest]);
+      const rel=relative(armApp,absolute),dest=join(app,rel);run('lipo',['-create',absolute,join(intelApp,rel),'-output',dest]);run('lipo',[dest,'-verify_arch','arm64','x86_64']);
     }
   }};mergeMachO(armApp);
   run('codesign',['--force','--deep','--sign','-',app]);run('codesign',['--verify','--deep','--strict',app]);

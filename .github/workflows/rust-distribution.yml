@@ -31,6 +31,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: { components: 'rustfmt, clippy' }
       - uses: swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - uses: actions/cache@v5
         with:
           path: target/tools/dioxus/0.7.11
@@ -60,7 +62,7 @@ jobs:
           ditto "$mount/Jauto.app" "$app"
           hdiutil detach "$mount"
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
-          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$exe"
+          lipo "$app/Contents/MacOS/$exe" -verify_arch arm64 x86_64
           codesign --verify --deep --strict "$app"
           export JAUTO_DATA_DIR="$RUNNER_TEMP/jauto-data"
           "$app/Contents/MacOS/$exe" & pid=$!
