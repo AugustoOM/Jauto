@@ -1,0 +1,18 @@
+FROM rust:1.100.1-bookworm AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN rustup target add wasm32-unknown-unknown \
+    && cargo install dioxus-cli --version 0.7.11 --locked --features disable-telemetry
+WORKDIR /app
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY apps/jauto-web ./apps/jauto-web
+COPY apps/jauto-desktop ./apps/jauto-desktop
+RUN dx build --web --package jauto-web --release --debug-symbols false --locked
+
+FROM nginx:stable-alpine
+COPY nginx.rust.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/target/dx/jauto-web/release/web/public /usr/share/nginx/html
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1/health || exit 1
+CMD ["nginx", "-g", "daemon off;"]
