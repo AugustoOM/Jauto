@@ -1,0 +1,13 @@
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const output=resolve(root,'target/validation/diagram.png');
+mkdirSync(dirname(output),{recursive:true});
+execFileSync('cargo',['run','--release','--locked','-p','jauto-ui','--example','export_diagram','--','crates/jauto-ui/tests/fixtures/export.jff',output],{cwd:root,stdio:'inherit'});
+const expected=readFileSync(resolve(root,'crates/jauto-ui/tests/fixtures/export.sha256'),'utf8').trim();
+const actual=createHash('sha256').update(readFileSync(output)).digest('hex');
+if(actual!==expected)throw new Error(`Native PNG differs from the Web reference: ${actual}`);
+console.log(`Native PNG matches Web reference: ${actual}`);

@@ -42,6 +42,7 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo run --release -p jauto-ui --example benchmark_editor
+      - run: node scripts/check-render-export.mjs
       - run: node scripts/package-rust-desktop.mjs
       - if: runner.os == 'Windows'
         shell: pwsh

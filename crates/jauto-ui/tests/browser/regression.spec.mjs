@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 
 async function create(page){await page.goto('/');await page.getByRole('button',{name:/Finite automaton/}).click();await page.locator('.empty-canvas').getByRole('button',{name:'Add state',exact:true}).click();}
 
@@ -8,6 +9,7 @@ test('PNG includes the whole graph outside the viewport and decodes successfully
   await page.goto('/');const picker=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open',exact:true}).click();await (await picker).setFiles(fileURLToPath(new URL('../fixtures/export.jff',import.meta.url)));
   await expect(page.getByText('2 states · 3 transitions',{exact:true})).toBeVisible();await expect(page.locator('[data-state-id]')).toHaveCount(0);
   const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export PNG'}).click();const download=await pending;await download.saveAs(testInfo.outputPath('diagram.png'));const png=await readFile(await download.path());
+  expect(createHash('sha256').update(png).digest('hex')).toBe((await readFile(new URL('../fixtures/export.sha256',import.meta.url),'utf8')).trim());
   const dimensions=await page.evaluate(async(bytes)=>{const bitmap=await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:'image/png'}));return {width:bitmap.width,height:bitmap.height};},Array.from(png));
   expect(dimensions.width).toBeGreaterThan(2300);expect(dimensions.height).toBeGreaterThan(400);
 });
