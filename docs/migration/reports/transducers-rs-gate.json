@@ -1,0 +1,126 @@
+{
+  "schema": "rust-anything/gate@1",
+  "at": "2026-12-10T01:02:32Z",
+  "port": "5885d6dac34680e1",
+  "passed": true,
+  "failed": [],
+  "behavior": {
+    "matched": 155,
+    "total": 155
+  },
+  "progress": {
+    "passing": 155,
+    "known_failing": 0,
+    "failing": 0,
+    "total": 155,
+    "listed": 0
+  },
+  "checks": [
+    {
+      "name": "fmt",
+      "passed": true,
+      "detail": "formatted"
+    },
+    {
+      "name": "clippy",
+      "passed": true,
+      "detail": "no warnings"
+    },
+    {
+      "name": "cargo test",
+      "passed": true,
+      "detail": "passed"
+    },
+    {
+      "name": "unsafe",
+      "passed": true,
+      "detail": "5 unsafe uses, each with a `// SAFETY:` comment"
+    },
+    {
+      "name": "lockfile",
+      "passed": true,
+      "detail": "warning: no Cargo.lock yet; keep the one the build writes, so builds are reproducible"
+    },
+    {
+      "name": "ported",
+      "passed": true,
+      "detail": "nothing in port.rs is `unimplemented!`, `todo!` or only a `panic!`"
+    },
+    {
+      "name": "size",
+      "passed": true,
+      "detail": "183 lines of Rust in 2 files for 90 lines of TypeScript/JavaScript in 1 file the recorded cases ran (V8 coverage of `record`) (2.0x)"
+    },
+    {
+      "name": "literals",
+      "passed": true,
+      "detail": "no recorded values written into the port"
+    },
+    {
+      "name": "runtime",
+      "passed": true,
+      "detail": "no program started, no library loaded, no file included from outside the crate or from the recording"
+    },
+    {
+      "name": "spawns",
+      "passed": true,
+      "detail": "the port starts no other program"
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "detail": "2 tests, 5 assertions; saved as the baseline once gate passes"
+    },
+    {
+      "name": "error cases",
+      "passed": true,
+      "detail": "the 1 function that raises an error on purpose (`runTransducer`) has a recorded failing case"
+    },
+    {
+      "name": "panics",
+      "passed": true,
+      "detail": "no unwrap, expect or panic where the original returns an error"
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "detail": "built rust\\transducers-rs\\transducers_rs.node"
+    },
+    {
+      "name": "recording",
+      "passed": true,
+      "detail": "155 cases recorded, unchanged since `record` wrote it, from an original that has not changed; record generated 155 and dropped 0"
+    },
+    {
+      "name": "coverage",
+      "passed": true,
+      "detail": "the recorded cases ran 90 of the original's 90 lines (100%)"
+    },
+    {
+      "name": "api",
+      "passed": true,
+      "detail": "exports runTransducer"
+    },
+    {
+      "name": "behavior",
+      "passed": true,
+      "detail": "155/155 recorded cases match"
+    },
+    {
+      "name": "held-out",
+      "passed": true,
+      "detail": "49 fresh and 50 perturbed inputs match the original (seed 857144208, 0.6s); drawn within the domain in rust-anything.json (generator `node scripts/generate-transducer-cases.mjs`)"
+    }
+  ],
+  "comparison": {
+    "float_tolerance": null,
+    "ignore_key_order": true,
+    "messages": true,
+    "unchecked_messages": 0,
+    "known_diffs": 0,
+    "dropped": 0
+  },
+  "notes": [
+    "5 `unsafe` uses kept with `// SAFETY:`. Anneal (alpha, https://github.com/google/anneal) can prove such code free of undefined behavior against a spec, but it is not installed: on x86-64 Linux, `cargo install --locked cargo-anneal` and `cargo anneal setup`, then add anneal/request.json with its spec and proof, and gate runs it"
+  ]
+}

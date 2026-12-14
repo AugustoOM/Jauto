@@ -1,0 +1,31 @@
+{
+  "verifiedOn": "2026-12-13",
+  "runtime": "Chromium",
+  "playwright": "1.66.0",
+  "wasmBindgen": "0.2.130",
+  "stats": {
+    "startTime": "2026-12-13T21:52:08.417Z",
+    "duration": 6326.845,
+    "expected": 14,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    "opens and parses a foreign document preserving names and no browser path",
+    "cancels repeatedly and cleans picker DOM and callbacks",
+    "keeps parse errors distinct from cancellation",
+    "reports read failures and cleans the picker before reading",
+    "enforces the import limit in UTF-16 units",
+    "downloads Save and Save As with exact Unicode XML bytes",
+    "exports PNG bytes without a data URL or IPC",
+    "defers Blob URL revocation until after download is started",
+    "surfaces Blob failures",
+    "persists and restores the legacy recovery format across a reload",
+    "reports corrupt and unavailable storage without deleting existing recovery",
+    "reports localStorage access denial",
+    "uses actual browser confirmation and error dialogs",
+    "protects dirty navigation and removes the listener after cleaning or dropping guard"
+  ],
+  "command": "pnpm test:platform-web"
+}
