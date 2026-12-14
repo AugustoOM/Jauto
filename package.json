@@ -16,7 +16,9 @@
     "check:release-version": "node scripts/check-release-version.mjs",
     "test:platform-web": "node scripts/build-platform-web.mjs && playwright test -c crates/jauto-platform/tests/browser/playwright.config.mjs",
     "build:rust-ui": "node scripts/build-rust-ui.mjs",
-    "test:rust-ui": "node scripts/build-rust-ui.mjs && playwright test -c crates/jauto-ui/tests/browser/playwright.config.mjs"
+    "test:rust-ui": "node scripts/build-rust-ui.mjs && playwright test -c crates/jauto-ui/tests/browser/playwright.config.mjs",
+    "bundle:rust-desktop": "node scripts/package-rust-desktop.mjs",
+    "bench:rust": "cargo run --release -p jauto-ui --example benchmark_editor"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
