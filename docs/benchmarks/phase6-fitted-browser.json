@@ -1,0 +1,8 @@
+{
+  "states": 500,
+  "transitions": 4000,
+  "fixture": "original TypeScript benchmark, fitted diagram",
+  "frameMedianMs": 16.59999999962747,
+  "frameP95Ms": 18.699999999254942,
+  "frameMaxMs": 20.300000000745058
+}

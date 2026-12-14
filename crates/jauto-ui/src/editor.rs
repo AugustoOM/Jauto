@@ -7,6 +7,20 @@ use crate::{
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use serde_json::{Value, json};
+use std::sync::Arc;
+
+#[derive(Clone)]
+struct EdgeRef(Arc<geometry::EdgeShape>);
+impl PartialEq for EdgeRef {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0) || self.0 == other.0
+    }
+}
+#[component]
+fn EdgeGlyph(shape: EdgeRef, selected: bool, executed: bool) -> Element {
+    let edge = &shape.0;
+    rsx! {g {class:if selected{"graph-edge selected"}else if executed{"graph-edge executed"}else{"graph-edge"},"data-edge-id":"{edge.id}",path {d:"{edge.path}",marker_end:"url(#live-arrow)"}text {x:"{edge.label_at.x}",y:"{edge.label_at.y}",text_anchor:"middle","xml:space":"preserve","{edge.label}"}}}
+}
 
 #[derive(Debug, Clone)]
 enum Gesture {
@@ -68,19 +82,14 @@ fn Canvas() -> Element {
             let _ = channel.send(());
         }
     });
+    let committed_index = use_memo(move || RenderIndex::new(&ui.document.read().automaton));
     let index = use_memo(move || {
-        let mut machine = ui.document.read().automaton.clone();
+        let base = committed_index.read();
         if let Some(Gesture::Move { id, end, .. }) = &*gesture.read() {
-            machine = jauto_core::graph::edit_graph(
-                &machine,
-                &jauto_core::graph::GraphAction::UpdateState {
-                    state_id: id.clone(),
-                    updates: json!({"x":end.x,"y":end.y}),
-                },
-            )
-            .unwrap_or(machine);
+            base.preview_move(id, *end)
+        } else {
+            base.clone()
         }
-        RenderIndex::new(&machine)
     });
     let base = index.read();
     let view = *viewport.read();
@@ -177,7 +186,7 @@ fn Canvas() -> Element {
             onpointercancel:move |_|gesture.set(None),
             defs {marker {id:"live-arrow",view_box:"0 0 10 10",ref_x:"9",ref_y:"5",marker_width:"7",marker_height:"7",orient:"auto-start-reverse",path {d:"M0 0L10 5L0 10Z"}}}
             g {transform:"translate({view.x} {view.y}) scale({view.zoom})",
-                for edge in edges {g {key:"{edge.id}",class:if selection==Some(Selection::Transition(edge.id.clone())){"graph-edge selected"}else if executed.contains(&json!(edge.id)){"graph-edge executed"}else{"graph-edge"},"data-edge-id":"{edge.id}",path {d:"{edge.path}",marker_end:"url(#live-arrow)"}text {x:"{edge.label_at.x}",y:"{edge.label_at.y}",text_anchor:"middle","xml:space":"preserve","{edge.label}"}}}
+                for edge in edges {EdgeGlyph {key:"{edge.id}",shape:EdgeRef(edge.clone()),selected:selection==Some(Selection::Transition(edge.id.clone())),executed:executed.contains(&json!(edge.id))}}
                 for node in nodes {g {key:"{node.id}",class:if selection==Some(Selection::State(node.id.clone())){"graph-node selected"}else if active.contains(&node.id){"graph-node active"}else{"graph-node"},"data-state-id":"{node.id}",transform:"translate({node.x} {node.y})",
                     if node.is_initial{path {class:"initial-arrow",d:"M -65 0 H -31",marker_end:"url(#live-arrow)"}}
                     circle {r:"28"}

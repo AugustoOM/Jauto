@@ -2,6 +2,7 @@ use crate::state::transitions;
 use jauto_core::{Automaton, AutomatonState, graph::states};
 use serde_json::Value;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 pub const RADIUS: f64 = 28.0;
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -85,9 +86,12 @@ pub struct EdgeShape {
 #[derive(Debug, Clone, PartialEq)]
 pub struct RenderIndex {
     pub nodes: Vec<AutomatonState>,
-    pub edges: Vec<EdgeShape>,
+    pub edges: Vec<Arc<EdgeShape>>,
     pub bounds: Bounds,
     pub notes: Vec<(String, Point)>,
+    source_edges: Arc<Vec<Value>>,
+    source_kind: jauto_core::AutomatonKind,
+    source_tapes: f64,
 }
 /// Borrowed lookup/grouping index, separate from sampled drawing geometry.
 pub struct TopologyIndex<'a> {
@@ -304,7 +308,7 @@ impl RenderIndex {
             let half = label.chars().count() as f64 * 4.5 + 12.0;
             bounds.include(label_at.x - half, label_at.y - 20.0);
             bounds.include(label_at.x + half, label_at.y + 8.0);
-            shapes.push(EdgeShape {
+            shapes.push(Arc::new(EdgeShape {
                 id: id.into(),
                 from: a.into(),
                 to: b.into(),
@@ -313,7 +317,7 @@ impl RenderIndex {
                 label_at,
                 bounds,
                 samples,
-            });
+            }));
         }
         let mut bounds = Bounds {
             x: 0.0,
@@ -362,7 +366,66 @@ impl RenderIndex {
             edges: shapes,
             bounds,
             notes,
+            source_edges: Arc::new(edges),
+            source_kind: crate::state::kind(machine),
+            source_tapes: match machine {
+                Automaton::Turing(a) => a.tapes,
+                _ => 1.0,
+            },
         }
+    }
+    /// Drag previews share unaffected geometry and rebuild only incident edges.
+    pub fn preview_move(&self, id: &str, point: Point) -> Self {
+        let mut preview = self.clone();
+        let incident: Vec<_> = self
+            .source_edges
+            .iter()
+            .filter(|edge| edge["from"] == id || edge["to"] == id)
+            .collect();
+        let mut needed = std::collections::HashSet::from([id]);
+        for edge in &incident {
+            if let Some(from) = edge["from"].as_str() {
+                needed.insert(from);
+            }
+            if let Some(to) = edge["to"].as_str() {
+                needed.insert(to);
+            }
+        }
+        let subset: Vec<_> = preview
+            .nodes
+            .iter_mut()
+            .filter_map(|node| {
+                if node.id == id {
+                    node.x = point.x;
+                    node.y = point.y;
+                }
+                needed
+                    .contains(node.id.as_str())
+                    .then(|| serde_json::to_value(node).unwrap_or(Value::Null))
+            })
+            .collect();
+        let machine = serde_json::from_value(
+            serde_json::json!({"kind":self.source_kind,"tapes":self.source_tapes,"states":subset,"transitions":incident}),
+        );
+        if let Ok(machine) = machine {
+            let changed = Self::new(&machine);
+            let replacements: HashMap<_, _> = changed
+                .edges
+                .iter()
+                .map(|edge| (edge.id.as_str(), edge))
+                .collect();
+            for edge in &mut preview.edges {
+                if let Some(replacement) = replacements.get(edge.id.as_str()) {
+                    *edge = (*replacement).clone();
+                }
+            }
+            preview.bounds.include(changed.bounds.x, changed.bounds.y);
+            preview.bounds.include(
+                changed.bounds.x + changed.bounds.width,
+                changed.bounds.y + changed.bounds.height,
+            );
+        }
+        preview
     }
     pub fn hit_state(&self, p: Point) -> Option<&AutomatonState> {
         self.nodes
@@ -371,11 +434,15 @@ impl RenderIndex {
             .find(|s| (s.x - p.x).hypot(s.y - p.y) <= RADIUS + 5.0)
     }
     pub fn hit_edge(&self, p: Point) -> Option<&EdgeShape> {
-        self.edges.iter().rev().find(|e| {
-            e.samples
-                .windows(2)
-                .any(|s| distance_to_segment(p, s[0], s[1]) < 10.0)
-        })
+        self.edges
+            .iter()
+            .rev()
+            .find(|e| {
+                e.samples
+                    .windows(2)
+                    .any(|s| distance_to_segment(p, s[0], s[1]) < 10.0)
+            })
+            .map(Arc::as_ref)
     }
 }
 fn distance_to_segment(p: Point, a: Point, b: Point) -> f64 {
@@ -470,6 +537,37 @@ pub fn diagram_png(machine: &Automaton) -> Result<Vec<u8>, String> {
 mod tests {
     use super::*;
     use crate::state::DocumentState;
+    #[test]
+    fn drag_preview_matches_committed_geometry_for_every_machine_family() {
+        for kind in [
+            jauto_core::AutomatonKind::Fa,
+            jauto_core::AutomatonKind::Pda,
+            jauto_core::AutomatonKind::Turing,
+        ] {
+            let mut d = DocumentState::default();
+            d.new_document(kind);
+            if kind == jauto_core::AutomatonKind::Turing {
+                d.set_tapes(3).unwrap();
+            }
+            let a = d.add_state(-100.0, 30.0).unwrap();
+            let b = d.add_state(200.0, 40.0).unwrap();
+            let c = d.add_state(500.0, 60.0).unwrap();
+            d.add_transition(&a, &b).unwrap();
+            d.draft.as_mut().unwrap().props["controlX"] = serde_json::json!(120.0);
+            d.draft.as_mut().unwrap().props["controlY"] = serde_json::json!(-200.0);
+            d.add_transition(&b, &a).unwrap();
+            d.add_transition(&a, &a).unwrap();
+            d.add_transition(&b, &c).unwrap();
+            let original = RenderIndex::new(&d.automaton);
+            let preview = original.preview_move(&a, Point { x: 70.0, y: 250.0 });
+            d.move_state(&a, 70.0, 250.0).unwrap();
+            let committed = RenderIndex::new(&d.automaton);
+            assert_eq!(preview.nodes, committed.nodes);
+            assert_eq!(preview.edges, committed.edges);
+            assert!(Arc::ptr_eq(&original.edges[3], &preview.edges[3]));
+            assert_eq!(original.nodes[0].x, -100.0);
+        }
+    }
     #[test]
     fn parallel_edges_loops_and_control_points_have_distinct_paths() {
         let mut d = DocumentState::default();
