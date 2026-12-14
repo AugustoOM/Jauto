@@ -17,6 +17,7 @@ jobs:
   desktop:
     name: Desktop installers (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -29,14 +30,10 @@ jobs:
         with: { components: 'rustfmt, clippy' }
       - uses: swatinem/rust-cache@v2
       - uses: actions/cache@v5
-        id: dx
         with:
-          path: |
-            ~/.cargo/bin/dx
-            ~/.cargo/bin/dx.exe
-          key: ${{ runner.os }}-dioxus-cli-0.7.11
-      - if: steps.dx.outputs.cache-hit != 'true'
-        run: cargo install dioxus-cli --version 0.7.11 --locked --features disable-telemetry
+          path: target/tools/dioxus/0.7.11
+          key: ${{ runner.os }}-${{ runner.arch }}-dioxus-cli-0.7.11-verified
+      - run: node scripts/install-dioxus-cli.mjs
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: cargo fmt --all -- --check
@@ -76,6 +73,7 @@ jobs:
   web:
     name: Static Web container and browser smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6
@@ -92,14 +90,15 @@ jobs:
           tags: jauto-rust:validation
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - run: docker run -d --name jauto-web -p 4180:80 jauto-rust:validation
+      - id: container
+        run: docker run -d --name jauto-web -p 4180:80 jauto-rust:validation
       - run: node scripts/smoke-rust-web.mjs http://127.0.0.1:4180
       - run: pnpm exec playwright test -c crates/jauto-ui/tests/browser/playwright.config.mjs
         env:
           JAUTO_UI_URL: http://127.0.0.1:4180
-      - if: always()
+      - if: always() && steps.container.outcome == 'success'
         run: docker logs jauto-web
-      - if: always()
+      - if: always() && steps.container.outcome == 'success'
         run: docker rm -f jauto-web
       - uses: actions/upload-artifact@v7
         if: always()

@@ -32,4 +32,4 @@ const files=readdirSync(out).filter(name=>/\.(msi|exe|dmg)$/.test(name));
 if(files.length!==(process.platform==='win32'?2:1))throw new Error('Missing installer artifacts');
 const artifacts=files.map(name=>({name,sha256:createHash('sha256').update(readFileSync(join(out,name))).digest('hex')}));
 writeFileSync(join(out,'SHA256SUMS.txt'),artifacts.map(({name,sha256})=>`${sha256}  ${name}`).join('\n')+'\n');
-writeFileSync(join(out,'manifest.json'),JSON.stringify({commit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),platform:process.platform,architecture:process.platform==='darwin'?'universal':'x64',signing:process.platform==='darwin'?'adhoc':'unsigned',artifacts},null,2)+'\n');
+writeFileSync(join(out,'manifest.json'),JSON.stringify({commit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),dirty:Boolean(execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim()),platform:process.platform,architecture:process.platform==='darwin'?'universal':'x64',signing:process.platform==='darwin'?'adhoc':'unsigned',artifacts},null,2)+'\n');

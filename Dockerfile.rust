@@ -1,8 +1,19 @@
-FROM rust:1.100.1-bookworm AS builder
+FROM rust:1.100.1-trixie AS builder
+ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
-RUN rustup target add wasm32-unknown-unknown \
-    && cargo install dioxus-cli --version 0.7.11 --locked --features disable-telemetry
+# Official CLI archives require glibc >= 2.39 (provided by Trixie).
+RUN case "$TARGETARCH" in \
+      amd64) triple=x86_64-unknown-linux-gnu; digest=44c195b7e73951c722ca0a87d6acef2b7ccf2cb7910fbb8cd1f0f7fd9f15cf04 ;; \
+      arm64) triple=aarch64-unknown-linux-gnu; digest=be478ffa02973a11dae486f2b08eb303a93a743edbbf86555f8513623a0a8b90 ;; \
+      *) echo "Unsupported builder architecture: $TARGETARCH"; exit 1 ;; \
+    esac \
+    && curl -fL "https://github.com/DioxusLabs/dioxus/releases/download/v0.7.11/dx-$triple.tar.gz" -o /tmp/dx.tar.gz \
+    && printf '%s  /tmp/dx.tar.gz\n' "$digest" | sha256sum -c - \
+    && tar -xzf /tmp/dx.tar.gz -C /usr/local/bin dx \
+    && rm /tmp/dx.tar.gz \
+    && dx --version \
+    && rustup target add wasm32-unknown-unknown
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
