@@ -6,6 +6,10 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[[bin]]
+name = "jauto"
+path = "src/main.rs"
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["desktop", "launch"] }
 jauto-ui = { path = "../../crates/jauto-ui", features = ["desktop"] }

@@ -6,3 +6,12 @@ default_platform = "desktop"
 identifier = "org.jauto.app"
 publisher = "Jauto"
 short_description = "Automata Studio"
+long_description = "Build, edit and simulate finite automata, pushdown automata and Turing machines. Compatible with JFLAP 7.1 files."
+category = "Education"
+icon = ["icons/icon.ico", "icons/icon.icns", "icons/icon.png"]
+
+[windows]
+icon = ["icons/icon.ico"]
+
+[macos]
+icon = ["icons/icon.icns"]
