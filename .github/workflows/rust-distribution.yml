@@ -50,7 +50,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          app="$PWD/target/distribution/macos/Jauto.app"
+          dmg=$(find "$PWD/target/distribution/macos" -maxdepth 1 -name '*.dmg' -type f)
+          test -n "$dmg"
+          mount="$RUNNER_TEMP/jauto-mounted"
+          app="$RUNNER_TEMP/jauto-installed/Jauto.app"
+          mkdir -p "$mount" "$(dirname "$app")"
+          hdiutil attach "$dmg" -mountpoint "$mount" -nobrowse -readonly
+          ditto "$mount/Jauto.app" "$app"
+          hdiutil detach "$mount"
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
           lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$exe"
           codesign --verify --deep --strict "$app"
