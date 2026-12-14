@@ -15,8 +15,8 @@ El CLI 0.7.11 es un [parche oficial exclusivo del CLI](https://github.com/Dioxus
 
 ## Evidencia local
 
-- 75 tests Cargo aprobados, formato y Clippy con advertencias como errores.
-- 20 pruebas del editor WASM aprobadas después de trasladar fixtures y cambiar el índice geométrico.
+- 76 tests Cargo aprobados, formato y Clippy con advertencias como errores.
+- 21 pruebas del editor WASM y 14 de plataforma Web aprobadas. Incluyen PNG de referencia, arrastre del grafo completo y equivalencia de previews con geometría confirmada en FA/PDA/TM.
 - Imagen Docker release compilada, incluyendo ejecución del CLI oficial verificado. La revisión automática bloqueó el arranque local del contenedor con «blocked by policy»; el smoke Nginx y la suite contra el contenedor se verifican por separado en CI.
 - MSI y EXE Windows generados. El script extrae administrativamente el MSI a `target/installed-smoke`, arranca `jauto.exe` con recuperación aislada y comprueba que creó una ventana.
 - Smoke interactivo sobre la aplicación extraída del MSI: abrir JFF, guardar como, crear un estado, cancelar cierre y guardar antes de cerrar. El archivo final contiene tres estados y el proceso termina correctamente.
@@ -30,14 +30,14 @@ Se reprodujo `packages/ui/benchmarks/performance.bench.ts` en el mismo equipo (C
 
 | Trabajo | TS, media ms | Rust, media ms | Alcance |
 | --- | ---: | ---: | --- |
-| Indexar 500 estados / 4.000 transiciones | 0,8582 | 0,2148 | Lookups y agrupación de transiciones |
-| Preparar el diagrama completo | 26,1356 | 17,7031 | Canvas con contexto simulado en TS; SVG serializado en Rust |
-| Resultado final DFA, 10.000 pasos | 0,7307 | 0,2261 | TS itera step; Rust usa el resumen de batch sin retener snapshots |
-| Materializar cada snapshot DFA, 10.000 pasos | 0,7307 | 139,8167 | Rust construye DTOs JSON y copia el texto UTF-16 restante |
+| Indexar 500 estados / 4.000 transiciones | 0,8582 | 0,1978 | Lookups y agrupación de transiciones |
+| Preparar el diagrama completo | 26,1356 | 17,4019 | Canvas con contexto simulado en TS; SVG serializado en Rust |
+| Resultado final DFA, 10.000 pasos | 0,7307 | 0,1972 | TS itera step; Rust usa el resumen de batch sin retener snapshots |
+| Materializar cada snapshot DFA, 10.000 pasos | 0,7307 | 136,0797 | Rust construye DTOs JSON y copia el texto UTF-16 restante |
 
 Batch y preparación del diagrama mejoran las referencias iniciales de 74,13 ms y 23,82 ms. La comparación de render no mide rasterización GPU ni presupone el mismo coste para Canvas y SVG. La API incremental con snapshots JSON sigue siendo más costosa que el runner JS: no se declara paridad de velocidad de esa API. El editor por lotes usa el resumen Rust; la simulación interactiva conserva snapshots y testigos.
 
-El benchmark Chromium también mide arrastre con recorte y valida preview y Undo; no equivale a dibujar simultáneamente las 4.000 aristas.
+Chromium mide dos escenarios y valida preview y Undo: viewport recortado y el fixture original con los 500 estados y las 4.000 aristas montados. El segundo detectó un P95 de 35,6 ms por frame. Compartir geometría inmutable, recalcular sólo aristas incidentes y omitir el render de componentes SVG sin cambios lo redujo a 18,7 ms (mediana 16,6 ms, máximo 20,3 ms). [Datos del diagrama completo](benchmarks/phase6-fitted-browser.json).
 
 ## Reproducción y corte
 
