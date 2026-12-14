@@ -27,6 +27,6 @@ const binaryName=process.platform==='win32'?'dx.exe':'dx';
 function find(path){return readdirSync(path,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?find(join(path,entry.name)):entry.name===binaryName?[join(path,entry.name)]:[]);}
 const matches=find(directory);if(matches.length!==1)throw new Error('Expected one dx executable');
 const binary=matches[0];if(process.platform!=='win32')chmodSync(binary,0o755);
-console.log(execFileSync(binary,['--version'],{encoding:'utf8'}).trim());
+console.log(execFileSync(binary,['--version'],{encoding:'utf8',env:{...process.env,DX_TELEMETRY_ENABLED:'false'}}).trim());
 if(process.env.GITHUB_PATH)appendFileSync(process.env.GITHUB_PATH,dirname(binary)+'\n');
 else console.log(`CLI directory: ${dirname(binary)}`);

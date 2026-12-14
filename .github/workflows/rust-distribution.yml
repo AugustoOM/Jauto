@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+env:
+  DX_TELEMETRY_ENABLED: 'false'
 concurrency:
   group: rust-distribution-${{ github.ref }}
   cancel-in-progress: true
